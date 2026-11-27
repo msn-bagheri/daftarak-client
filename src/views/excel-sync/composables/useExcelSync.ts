@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onUnmounted } from 'vue';
 import type { SyncReport, PublishProgress } from '../types';
 import { API_BASE_URL, getTenantHeaders } from '../../../config/api';
 
@@ -279,7 +279,7 @@ export function useExcelSync() {
         throw new Error(data.message || 'خطا در پردازش فایل');
       }
 
-      report.value = data.result || sampleMockReport;
+      report.value = data.result || null;
       if (executeCommit) {
         if (report.value?.publish_status === 'no_config') {
           isCommitting.value = false;
@@ -307,13 +307,6 @@ export function useExcelSync() {
       isLoading.value = false;
     }
   }
-
-  onMounted(() => {
-    // Automatically load default sample report so the UI is immediately alive
-    if (!report.value) {
-      report.value = JSON.parse(JSON.stringify(sampleMockReport));
-    }
-  });
 
   onUnmounted(() => {
     stopPolling();

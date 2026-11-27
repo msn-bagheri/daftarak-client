@@ -48,6 +48,28 @@
     <!-- Live Celery Progress Bar -->
     <PublishProgressBar :progress="publishProgress" />
 
+    <!-- Empty-State 3-Step Guide (Shown before first upload) -->
+    <div v-if="!report" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
+      <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+        <div class="text-xs font-black text-blue-600 mb-1">۱. فایل خام را انتخاب کنید</div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          فایل اکسل هلو، سپیدار، لیست قیمت همکار یا فایل استاندارد را بدون ویرایش آپلود کنید.
+        </p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+        <div class="text-xs font-black text-indigo-600 mb-1">۲. پیش‌نمایش تغییرات (Dry-Run)</div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          تطبیق کدها، تبدیل ریال به تومان و تغییر قیمت‌ها را قبل از اعمال روی سایت ببینید.
+        </p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+        <div class="text-xs font-black text-emerald-600 mb-1">۳. اعمال امن در ووکامرس</div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          با تایید نهایی، فقط کالاهای تغییریافته به صورت خودکار در فروشگاه شما به‌روز می‌شوند.
+        </p>
+      </div>
+    </div>
+
     <!-- Clean Diff Table (4 Columns) with Sticky Action Footer -->
     <DiffTable 
       v-if="report && report.matched_items.length > 0" 

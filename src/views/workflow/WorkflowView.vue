@@ -20,13 +20,7 @@
     <!-- 3 Summary Metric Cards: Synced (Green), 24h Changes (Blue), Errors (Red) -->
     <SummaryMetrics :metrics="metrics" />
 
-    <!-- Inline Onboarding Checklist (Embedded as requested) -->
-    <OnboardingChecklist 
-      :items="onboardingChecklist" 
-      @navigate="tab => $emit('navigate', tab)" 
-    />
-
-    <!-- Linear Step Tracker: 4 Steps with Checkmarks -->
+    <!-- Linear Step Tracker: 3 Steps -->
     <LinearStepTracker 
       :steps="linearSteps" 
       @navigate="tab => $emit('navigate', tab)" 
@@ -41,7 +35,6 @@
 import { RefreshCw } from 'lucide-vue-next';
 import { useWorkflow } from './composables/useWorkflow';
 import SummaryMetrics from './components/SummaryMetrics.vue';
-import OnboardingChecklist from './components/OnboardingChecklist.vue';
 import LinearStepTracker from './components/LinearStepTracker.vue';
 import RecentUpdatesFeed from './components/RecentUpdatesFeed.vue';
 import type { NavTab } from '../../App.vue';
@@ -55,7 +48,6 @@ const {
   metrics,
   linearSteps,
   recentUpdates,
-  onboardingChecklist,
   refreshDashboard,
 } = useWorkflow();
 </script>
