@@ -193,7 +193,7 @@ function setTab(tab: NavTab) {
   window.location.hash = tab;
   document.title = tab === 'terms'
     ? 'قوانین و مقررات | دفترک'
-    : 'دفترک | همگام‌سازی اکسل هلو و همکار با ووکامرس';
+    : 'دفترک | همگام‌سازی هوشمند اکسل با ووکامرس';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
