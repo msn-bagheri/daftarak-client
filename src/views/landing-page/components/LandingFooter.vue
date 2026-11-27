@@ -4,8 +4,8 @@
       
       <div class="flex flex-col lg:flex-row items-center justify-between gap-8 pb-8 border-b border-slate-100">
         
-        <!-- Brand Info -->
-        <div class="flex flex-col items-center sm:items-start gap-2 max-w-sm text-center sm:text-right">
+        <!-- Brand & Official Contact Info -->
+        <div class="flex flex-col items-center sm:items-start gap-2 max-w-md text-center sm:text-right">
           <DaftarakLogo 
             size="md" 
             variant="horizontal" 
@@ -14,19 +14,33 @@
           <p class="text-xs text-slate-500 font-medium leading-relaxed">
             سامانه هوشمند همگام‌سازی کاتالوگ، فرمول‌گذاری قیمت و اتصال خودکار ووکامرس به ترب، دیجی‌کالا و بازارهای آنلاین.
           </p>
-          <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-2">
-            <span>شماره تماس پشتیبانی: ۰۲۱-۹۱۰۰۰۰۰۰</span>
-            <span>•</span>
-            <span>ایمیل: support@mydaftarak.ir</span>
+          <div class="text-[11px] text-slate-500 mt-1 space-y-1 leading-relaxed">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <span>تلفن پشتیبانی: <a :href="`tel:${contact.phone}`" class="font-bold text-slate-700 hover:text-blue-600" dir="ltr">{{ contact.phone }}</a></span>
+              <span>•</span>
+              <span>پست الکترونیکی: <a :href="`mailto:${contact.email}`" class="font-bold text-slate-700 hover:text-blue-600" dir="ltr">{{ contact.email }}</a></span>
+            </div>
+            <div>
+              <span>ساعت پاسخگویی: <strong class="text-slate-700">{{ contact.supportHours }}</strong></span>
+            </div>
+            <div>
+              <span>نشانی: {{ contact.address }}</span>
+            </div>
           </div>
         </div>
 
         <!-- Quick Links -->
         <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-6 text-xs sm:text-sm font-medium">
-          <a href="#features" class="hover:text-blue-600 transition-colors">امکانات پلتفرم</a>
-          <a href="#pricing" class="hover:text-blue-600 transition-colors font-bold text-slate-800">تعرفه‌ها و پلن‌ها</a>
-          <a href="#channels" class="hover:text-blue-600 transition-colors">کانال‌های متصل</a>
-          <a href="#why-daftarak" class="hover:text-blue-600 transition-colors">مزایا و بازدهی</a>
+          <a href="#features" class="hover:text-blue-600 transition-colors" @click="$emit('navigate', 'landing')">امکانات پلتفرم</a>
+          <a href="#pricing" class="hover:text-blue-600 transition-colors font-bold text-slate-800" @click="$emit('navigate', 'landing')">تعرفه‌ها و پلن‌ها</a>
+          <a href="#channels" class="hover:text-blue-600 transition-colors" @click="$emit('navigate', 'landing')">کانال‌های متصل</a>
+          <a 
+            href="#terms" 
+            class="hover:text-blue-600 transition-colors font-bold text-slate-800"
+            @click.prevent="$emit('navigate', 'terms')"
+          >
+            قوانین و مقررات
+          </a>
           <button 
             type="button" 
             class="text-blue-600 hover:text-blue-700 font-bold transition-colors cursor-pointer"
@@ -82,7 +96,10 @@
 
 <script setup lang="ts">
 import DaftarakLogo from '../../../components/brand/DaftarakLogo.vue';
+import { APP_CONFIG } from '../../../config/branding';
 import type { NavTab } from '../types';
+
+const contact = APP_CONFIG.contact;
 
 defineEmits<{
   (e: 'navigate', tab: NavTab): void;

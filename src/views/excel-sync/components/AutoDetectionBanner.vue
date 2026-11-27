@@ -4,6 +4,12 @@
       نتیجه بررسی فایل:
     </div>
 
+    <!-- Chip: Detected Accounting Software -->
+    <div v-if="detectedSoftware" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold border border-purple-200">
+      <FileSpreadsheet :size="14" />
+      <span>الگوی شناسایی‌شده: {{ detectedSoftware }}</span>
+    </div>
+
     <!-- Chip 1: Total products found -->
     <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
       <Package :size="14" />
@@ -31,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { Package, TrendingUp, AlertCircle, PlusCircle } from 'lucide-vue-next';
+import { Package, TrendingUp, AlertCircle, PlusCircle, FileSpreadsheet } from 'lucide-vue-next';
 import { formatNumberFa } from '../../../utils/formatters';
 
 defineProps<{
@@ -39,6 +45,7 @@ defineProps<{
   priceChanges: number;
   outOfStock: number;
   createdProducts?: number;
+  detectedSoftware?: string;
 }>();
 </script>
 

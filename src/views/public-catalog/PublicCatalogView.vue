@@ -2,7 +2,7 @@
   <div class="public-catalog-root min-h-screen bg-slate-50 flex flex-col select-text pb-20" dir="rtl">
     
     <!-- Top Header with Supplier Brand and Direct Call Button -->
-    <CatalogHeader :profile="profile" />
+    <CatalogHeader :profile="profile" @back="$emit('navigate', 'landing')" />
 
     <!-- Horizontal Category Scroll Chips -->
     <CategoryPills
@@ -136,6 +136,11 @@ import CatalogFilters from './components/CatalogFilters.vue';
 import CatalogProductCard from './components/CatalogProductCard.vue';
 import ProductDetailModal from './components/ProductDetailModal.vue';
 import OrderInquiryDrawer from './components/OrderInquiryDrawer.vue';
+import type { NavTab } from '../landing-page/types';
+
+defineEmits<{
+  (e: 'navigate', tab: NavTab): void;
+}>();
 
 const {
   profile,

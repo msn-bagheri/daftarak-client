@@ -8,7 +8,7 @@
   color: #0f172a;
   font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
   direction: rtl;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 

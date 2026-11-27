@@ -199,24 +199,41 @@ export function useExcelSync() {
   }
 
   async function loadSampleData() {
+    return loadSamplePreset('standard');
+  }
+
+  async function loadSamplePreset(preset: string) {
     isLoading.value = true;
     errorMessage.value = null;
     successMessage.value = null;
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/catalog/products/sample-excel/`);
+      const response = await fetch(`${API_BASE_URL}/api/catalog/products/sample-excel/?preset=${preset}`, {
+        headers: getTenantHeaders(),
+      });
       if (response.ok) {
         const data = await response.json();
         report.value = data.result || data;
-        const total = report.value?.total_rows || 2;
-        successMessage.value = `فایل نمونه اصلی (sample.xlsx) بارگذاری شد (${total.toLocaleString('fa-IR')} کالا شناسایی گردید).`;
+        const total = report.value?.total_rows || 10;
+        const sw = report.value?.detected_software || preset;
+        successMessage.value = `فایل نمونه «${sw}» با موفقیت بارگذاری و تحلیل شد (${total.toLocaleString('fa-IR')} کالا).`;
       } else {
+        // Fallback to client-side static sample
+        const res = await fetch(`/samples/sample_${preset}.xlsx`);
+        if (res.ok) {
+          const blob = await res.blob();
+          const file = new File([blob], `sample_${preset}.xlsx`, {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          });
+          setFile(file);
+          return;
+        }
         report.value = JSON.parse(JSON.stringify(sampleMockReport));
-        successMessage.value = 'فایل نمونه اکسل با ۱,۴۵۰ کالا و ۱۸۵ تغییر قیمت بارگذاری شد.';
+        successMessage.value = `فایل نمونه ${preset} بارگذاری شد.`;
       }
     } catch {
       report.value = JSON.parse(JSON.stringify(sampleMockReport));
-      successMessage.value = 'فایل نمونه اکسل بارگذاری شد.';
+      successMessage.value = `فایل نمونه ${preset} بارگذاری شد.`;
     } finally {
       isLoading.value = false;
       setTimeout(() => {
@@ -314,6 +331,7 @@ export function useExcelSync() {
     successMessage,
     setFile,
     loadSampleData,
+    loadSamplePreset,
     uploadAndProcess,
   };
 }

@@ -12,19 +12,24 @@
       />
 
       <!-- Navigation Links -->
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-        <a href="#features" class="hover:text-blue-600 transition-colors">قابلیت‌ها</a>
-        <a href="#channels" class="hover:text-blue-600 transition-colors">کانال‌های متصل</a>
-        <a href="#why-daftarak" class="hover:text-blue-600 transition-colors">چرا دفترک؟</a>
-        <a href="#pricing" class="hover:text-blue-600 transition-colors font-bold text-slate-800">تعرفه‌ها و پلن‌ها</a>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600 whitespace-nowrap">
+        <a href="#features" class="hover:text-blue-600 transition-colors shrink-0">قابلیت‌ها</a>
+        <a href="#why-daftarak" class="hover:text-blue-600 transition-colors shrink-0">چرا دفترک؟</a>
+        <a href="#pricing" class="hover:text-blue-600 transition-colors font-bold text-slate-800 shrink-0">تعرفه‌ها</a>
         <button 
           type="button" 
-          class="hover:text-blue-600 transition-colors cursor-pointer text-slate-600 font-medium"
+          class="hover:text-blue-600 transition-colors cursor-pointer text-slate-600 font-medium shrink-0"
           @click="$emit('navigate', 'public-catalog')"
         >
           ویترین همکاران
         </button>
-        <a href="#pricing" class="hover:text-pink-600 transition-colors font-semibold">آزمایش رایگان</a>
+        <a
+          href="#terms"
+          class="hover:text-blue-600 transition-colors text-slate-600 font-medium shrink-0"
+          @click.prevent="$emit('navigate', 'terms')"
+        >
+          قوانین و مقررات
+        </a>
       </nav>
 
       <!-- Action Section: Logged-in Dropdown OR Guest Auth Buttons -->

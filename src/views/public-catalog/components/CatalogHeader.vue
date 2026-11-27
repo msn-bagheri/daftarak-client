@@ -28,6 +28,16 @@
 
         <!-- Right: Primary Contact Actions (Phone Call is Main) -->
         <div class="flex items-center gap-2.5 shrink-0">
+          <a
+            href="#landing"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors shrink-0"
+            title="بازگشت به صفحه اصلی"
+            @click.prevent="$emit('back')"
+          >
+            <ArrowRight :size="15" />
+            <span>بازگشت</span>
+          </a>
+
           <!-- Primary: Direct Phone Call Button -->
           <a
             :href="`tel:${profile.phone}`"
@@ -67,11 +77,15 @@
 </template>
 
 <script setup lang="ts">
-import { Store, CheckCircle, PhoneCall, MessageCircle, Share2 } from 'lucide-vue-next';
+import { Store, CheckCircle, PhoneCall, MessageCircle, Share2, ArrowRight } from 'lucide-vue-next';
 import type { SupplierProfile } from '../types';
 
 const props = defineProps<{
   profile: SupplierProfile;
+}>();
+
+defineEmits<{
+  (e: 'back'): void;
 }>();
 
 function formatWhatsappNumber(num: string): string {

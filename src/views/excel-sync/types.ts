@@ -15,8 +15,9 @@ export interface MatchedItem {
   excel_name: string;
   excel_sku: string;
   product_id: string;
+  variant_id?: string | null;
   product_name: string;
-  match_type: 'sku_exact' | 'name_exact' | 'fuzzy' | 'created';
+  match_type: 'sku_exact' | 'variant_sku_exact' | 'name_exact' | 'fuzzy' | 'created' | 'variation_match' | 'persistent_mapping';
   match_score: number;
   current_price?: string | null;
   current_stock?: number | null;
@@ -49,6 +50,7 @@ export interface PublishProgress {
 
 export interface SyncReport {
   dry_run: boolean;
+  detected_software?: string;
   total_rows: number;
   created_count?: number;
   matched_count: number;

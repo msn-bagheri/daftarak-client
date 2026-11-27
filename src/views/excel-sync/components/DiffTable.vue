@@ -118,6 +118,20 @@
                   کالای جدید
                 </span>
                 <span 
+                  v-else-if="item.match_type === 'variation_match'" 
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0"
+                  title="تطبیق هوشمند رنگ و سایز تنوع"
+                >
+                  تنوع محصول
+                </span>
+                <span 
+                  v-else-if="item.match_type === 'persistent_mapping'" 
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
+                  title="نگاشت هوشمند یادگیری‌شده از قبل"
+                >
+                  نگاشت ذخیره‌شده
+                </span>
+                <span 
                   v-else-if="item.diff?.has_changes" 
                   class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0"
                 >

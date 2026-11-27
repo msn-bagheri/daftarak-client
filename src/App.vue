@@ -30,7 +30,13 @@
           @open-auth="openAuth"
         />
         <PublicCatalogView 
-          v-else-if="currentTab === 'public-catalog'" 
+          v-else-if="currentTab === 'public-catalog'"
+          @navigate="setTab"
+        />
+        <TermsView
+          v-else-if="currentTab === 'terms'"
+          @navigate="setTab"
+          @open-auth="openAuth"
         />
         <WorkflowView 
           v-else-if="currentTab === 'workflow'" 
@@ -109,6 +115,7 @@ import TransformationsView from './views/transformations/TransformationsView.vue
 import PublicCatalogView from './views/public-catalog/PublicCatalogView.vue';
 import ShowcaseSettingsView from './views/showcase-settings/ShowcaseSettingsView.vue';
 import OrdersView from './views/orders/OrdersView.vue';
+import TermsView from './views/terms/TermsView.vue';
 
 export type NavTab = 
   | 'landing' 
@@ -122,7 +129,8 @@ export type NavTab =
   | 'transformations'
   | 'public-catalog'
   | 'showcase-settings'
-  | 'orders';
+  | 'orders'
+  | 'terms';
 
 const validTabs: NavTab[] = [
   'landing',
@@ -137,6 +145,7 @@ const validTabs: NavTab[] = [
   'public-catalog',
   'showcase-settings',
   'orders',
+  'terms',
 ];
 
 const { isAuthenticated, checkAuth } = useAuth();
@@ -144,13 +153,17 @@ const { isAuthenticated, checkAuth } = useAuth();
 const getHashTab = (): NavTab => {
   const hash = window.location.hash.replace('#', '') as NavTab;
   if (!validTabs.includes(hash)) return 'landing';
-  if (hash === 'landing' || hash === 'public-catalog') return hash;
+  if (hash === 'landing' || hash === 'public-catalog' || hash === 'terms') return hash;
   if (!isAuthenticated.value) return 'landing';
   return hash;
 };
 
 const currentTab = ref<NavTab>(getHashTab());
-const isPublicView = computed(() => currentTab.value === 'landing' || currentTab.value === 'public-catalog');
+const isPublicView = computed(() =>
+  currentTab.value === 'landing' ||
+  currentTab.value === 'public-catalog' ||
+  currentTab.value === 'terms'
+);
 const showAuthModal = ref<boolean>(false);
 const authModalMode = ref<'login' | 'register'>('register');
 const { isSidebarCollapsed } = useLayout();
@@ -163,12 +176,15 @@ function openAuth(mode: 'login' | 'register' = 'register') {
 
 function setTab(tab: NavTab) {
   // Guard dashboard/internal tabs: straight go to dashboard is blocked until sign up
-  if (tab !== 'landing' && tab !== 'public-catalog' && !isAuthenticated.value) {
+  if (tab !== 'landing' && tab !== 'public-catalog' && tab !== 'terms' && !isAuthenticated.value) {
     openAuth('register');
     return;
   }
   currentTab.value = tab;
   window.location.hash = tab;
+  document.title = tab === 'terms'
+    ? 'قوانین و مقررات | دفترک'
+    : 'دفترک | سامانه مدیریت و به‌روزرسانی هوشمند محصولات';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

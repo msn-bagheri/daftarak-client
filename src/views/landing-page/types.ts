@@ -9,7 +9,8 @@ export type NavTab =
   | 'publishing' 
   | 'transformations'
   | 'public-catalog'
-  | 'showcase-settings';
+  | 'showcase-settings'
+  | 'terms';
 
 export interface FeatureItem {
   id: string;

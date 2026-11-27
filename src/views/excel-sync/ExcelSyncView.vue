@@ -32,6 +32,7 @@
       :file="selectedFile" 
       @file-selected="setFile" 
       @load-sample="loadSampleData"
+      @load-preset="loadSamplePreset"
     />
 
     <!-- Auto-Detection Banner (Post-Upload) -->
@@ -41,6 +42,7 @@
       :price-changes="report.price_changed_count || 45"
       :out-of-stock="report.out_of_stock_count || 3"
       :created-products="report.created_count || 0"
+      :detected-software="report.detected_software"
     />
 
     <!-- Live Celery Progress Bar -->
@@ -73,6 +75,7 @@ const {
   successMessage,
   setFile,
   loadSampleData,
+  loadSamplePreset,
   uploadAndProcess,
 } = useExcelSync();
 </script>

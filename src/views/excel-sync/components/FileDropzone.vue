@@ -46,13 +46,60 @@
           بارگذاری فایل نمونه
         </button>
       </div>
+
+      <!-- Supported Iranian Accounting Softwares -->
+      <div class="mt-6 pt-5 border-t border-slate-100 w-full flex flex-col items-center gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs text-slate-500 font-medium">
+          <span class="text-slate-400 text-xs ml-1">هماهنگ با خروجی مستقیم:</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">هلو (Holoo)</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">سپیدار سیستم</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">پارسیان</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">محک</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">شایگان / حسابگر</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">دشت</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">ووکامرس / دیجی‌کالا</span>
+        </div>
+
+        <!-- Sample presets for quick testing and downloading -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-1" @click.stop>
+          <span class="text-xs text-slate-500 font-bold flex items-center gap-1 ml-1">
+            <Download :size="13" class="text-blue-600" />
+            فایل‌های نمونه برای تست:
+          </span>
+          <div 
+            v-for="p in presets" 
+            :key="p.id"
+            class="inline-flex items-center rounded-lg border text-xs font-bold shadow-2xs overflow-hidden"
+            :class="p.colorClass"
+          >
+            <button
+              type="button"
+              class="px-2.5 py-1 hover:brightness-95 transition-all cursor-pointer inline-flex items-center gap-1"
+              :title="`تست آنی فایل ${p.name}`"
+              @click="$emit('load-preset', p.id)"
+            >
+              <span>{{ p.name }}</span>
+              <span class="text-[10px] opacity-75 font-normal">تست آنی</span>
+            </button>
+            <a
+              :href="p.id === 'stress' ? '/samples/stress_test_inventory.xlsx' : `/samples/sample_${p.id}.xlsx`"
+              :download="p.id === 'stress' ? 'stress_test_inventory.xlsx' : `sample_${p.id}.xlsx`"
+              class="px-1.5 py-1 border-r border-inherit hover:brightness-90 transition-all cursor-pointer opacity-70 hover:opacity-100"
+              :title="`دانلود اکسل نمونه ${p.name}`"
+              @click.stop
+            >
+              <Download :size="12" />
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { UploadCloud } from 'lucide-vue-next';
+import { UploadCloud, Download } from 'lucide-vue-next';
 
 defineProps<{
   file: File | null;
@@ -61,7 +108,17 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'file-selected', file: File): void;
   (e: 'load-sample'): void;
+  (e: 'load-preset', preset: string): void;
 }>();
+
+const presets = [
+  { id: 'holoo', name: 'هلو', colorClass: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { id: 'sepidar', name: 'سپیدار', colorClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { id: 'parsian', name: 'پارسیان', colorClass: 'bg-purple-50 text-purple-700 border-purple-200' },
+  { id: 'mahak', name: 'محک', colorClass: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { id: 'standard', name: 'استاندارد', colorClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+  { id: 'stress', name: 'تست چالشی و سنگین (Stress Test)', colorClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+];
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);

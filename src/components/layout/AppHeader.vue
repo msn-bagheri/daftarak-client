@@ -136,6 +136,7 @@ const moduleMetaMap: Record<NavTab, { title: string; badge: string }> = {
   'public-catalog': { title: 'ویترین و کاتالوگ عمومی', badge: 'کاتالوگ' },
   'showcase-settings': { title: 'تنظیمات ویترین و کاتالوگ', badge: 'ویترین همکار' },
   orders: { title: 'سفارش‌ها و پیش‌فاکتورها', badge: 'سفارشات B2B' },
+  terms: { title: 'قوانین و مقررات', badge: 'قوانین' },
 };
 
 const currentModuleMeta = computed(() => {
