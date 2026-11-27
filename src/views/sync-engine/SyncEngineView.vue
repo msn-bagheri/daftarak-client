@@ -6,16 +6,31 @@
         اتصال فروشگاه‌ها
       </h1>
 
-      <!-- One button: تست برقراری ارتباط with immediate success confirmation -->
-      <button 
-        type="button" 
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
-        :disabled="isTestingConnection"
-        @click="testConnection"
-      >
-        <Activity :size="15" :class="{ 'animate-spin': isTestingConnection }" />
-        <span>{{ isTestingConnection ? 'در حال آزمایش ارتباط...' : 'تست برقراری ارتباط' }}</span>
-      </button>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button
+          type="button"
+          class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold shadow-2xs transition-colors cursor-pointer animate-pulse"
+          @click="isHelpOpen = true"
+        >
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+          </span>
+          <HelpCircle :size="15" class="text-amber-700" />
+          <span>راهنمای دریافت کلید</span>
+        </button>
+
+        <!-- One button: تست برقراری ارتباط with immediate success confirmation -->
+        <button 
+          type="button" 
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+          :disabled="isTestingConnection"
+          @click="testConnection"
+        >
+          <Activity :size="15" :class="{ 'animate-spin': isTestingConnection }" />
+          <span>{{ isTestingConnection ? 'در حال آزمایش ارتباط...' : 'تست برقراری ارتباط' }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Feedback Banner -->
@@ -101,16 +116,26 @@
       @close="isEditingDigikalaModal = false" 
       @save="saveDigikalaKey" 
     />
+
+    <!-- Modal 3: راهنمای دریافت کلید ووکامرس -->
+    <WooHelpModal
+      v-if="isHelpOpen"
+      @close="isHelpOpen = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Activity, CheckCircle2, RefreshCw, DownloadCloud } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { Activity, CheckCircle2, RefreshCw, DownloadCloud, HelpCircle } from 'lucide-vue-next';
 import { FEATURE_FLAGS } from '../../config/features';
 import { useSyncEngine } from './composables/useSyncEngine';
 import StoreCard from './components/StoreCard.vue';
 import WooCommerceModal from './components/WooCommerceModal.vue';
 import DigikalaModal from './components/DigikalaModal.vue';
+import WooHelpModal from './components/WooHelpModal.vue';
+
+const isHelpOpen = ref(false);
 
 const {
   wooConnection,

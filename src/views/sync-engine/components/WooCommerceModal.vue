@@ -1,5 +1,6 @@
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in" dir="rtl">
+  <Teleport to="body">
+    <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in" dir="rtl">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6">
       <div class="flex items-center justify-between mb-5">
         <h3 class="text-base font-bold text-slate-900">
@@ -89,6 +90,7 @@
       </form>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">

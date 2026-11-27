@@ -28,17 +28,12 @@
       </div>
     </transition>
 
-    <!-- 2 Clean Cards -->
+    <!-- Pricing Formula Card -->
     <div class="space-y-6">
       <!-- Card 1: محاسبه سود (Pricing Formula) -->
       <PricingFormulaCard 
         :settings="settings" 
         :calculated-price="liveCalculatedPrice" 
-      />
-
-      <!-- Card 2: محافظت از موجودی (Safety Threshold) -->
-      <SafetyThresholdCard 
-        :settings="settings" 
       />
     </div>
   </div>
@@ -48,7 +43,6 @@
 import { Save, CheckCircle2 } from 'lucide-vue-next';
 import { useTransformations } from './composables/useTransformations';
 import PricingFormulaCard from './components/PricingFormulaCard.vue';
-import SafetyThresholdCard from './components/SafetyThresholdCard.vue';
 
 const {
   settings,
