@@ -1,4 +1,4 @@
-import { ref, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import type { SyncReport, PublishProgress } from '../types';
 import { API_BASE_URL, getTenantHeaders } from '../../../config/api';
 
@@ -131,7 +131,26 @@ export function useExcelSync() {
   const publishProgress = ref<PublishProgress | null>(null);
   const errorMessage = ref<string | null>(null);
   const successMessage = ref<string | null>(null);
+  const activeProfitPercent = ref<number>(0);
+  const activeRoundingRule = ref<string>('no_rounding');
   let pollInterval: ReturnType<typeof setInterval> | null = null;
+
+  async function loadActivePricingRule() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/transformations/active/`, {
+        headers: getTenantHeaders(),
+        credentials: 'include',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.result) {
+        activeProfitPercent.value = Number(data.result.profit_percent ?? 0);
+        activeRoundingRule.value = String(data.result.rounding_rule || 'no_rounding');
+      }
+    } catch {
+      // Ignore if offline
+    }
+  }
 
   function stopPolling() {
     if (pollInterval) {
@@ -308,6 +327,10 @@ export function useExcelSync() {
     }
   }
 
+  onMounted(() => {
+    loadActivePricingRule();
+  });
+
   onUnmounted(() => {
     stopPolling();
   });
@@ -322,6 +345,8 @@ export function useExcelSync() {
     report,
     errorMessage,
     successMessage,
+    activeProfitPercent,
+    activeRoundingRule,
     setFile,
     loadSampleData,
     loadSamplePreset,

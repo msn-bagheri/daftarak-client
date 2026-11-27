@@ -46,6 +46,7 @@
         :connection="wooConnection" 
         @edit="isEditingWooModal = true" 
         @pull-catalog="pullStoreCatalog"
+        @disconnect="disconnectWoo"
       />
 
       <!-- Card 2: پنل فروشندگان دیجی‌کالا -->
@@ -106,7 +107,8 @@
       v-if="isEditingWooModal" 
       :connection="wooConnection" 
       @close="isEditingWooModal = false" 
-      @save="saveWooKeys" 
+      @save="saveWooKeys"
+      @oauth-connect="startWooOAuth"
     />
 
     <!-- Modal 2: اتصال دیجی‌کالا -->
@@ -149,6 +151,8 @@ const {
   testConnection,
   pullStoreCatalog,
   saveWooKeys,
+  startWooOAuth,
+  disconnectWoo,
   saveDigikalaKey,
 } = useSyncEngine();
 </script>

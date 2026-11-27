@@ -56,6 +56,16 @@
           <DownloadCloud :size="14" />
           <span>دریافت کالاها از سایت</span>
         </button>
+
+        <button 
+          v-if="connection.platform === 'woocommerce' && connection.status === 'connected'"
+          type="button" 
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors cursor-pointer"
+          @click="$emit('disconnect')"
+        >
+          <Trash2 :size="14" />
+          <span>حذف کلیدها</span>
+        </button>
       </div>
 
       <span v-if="connection.status === 'connected'" class="text-[11px] text-slate-400">
@@ -66,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import { Store, DownloadCloud } from 'lucide-vue-next';
+import { Store, DownloadCloud, Trash2 } from 'lucide-vue-next';
 import type { StoreConnection } from '../types';
 
 defineProps<{
@@ -76,6 +86,7 @@ defineProps<{
 defineEmits<{
   (e: 'edit'): void;
   (e: 'pull-catalog'): void;
+  (e: 'disconnect'): void;
 }>();
 </script>
 

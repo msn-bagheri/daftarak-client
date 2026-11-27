@@ -51,6 +51,8 @@ export interface PublishProgress {
 export interface SyncReport {
   dry_run: boolean;
   detected_software?: string;
+  applied_profit_percent?: number;
+  applied_rounding_rule?: string;
   total_rows: number;
   created_count?: number;
   matched_count: number;

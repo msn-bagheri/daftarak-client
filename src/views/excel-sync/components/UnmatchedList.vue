@@ -9,6 +9,9 @@
       <div v-for="item in items" :key="item.row_number" class="unmatched-chip">
         <span class="row">#{{ item.row_number }}</span>
         <span>{{ item.excel_name || item.excel_sku }}</span>
+        <span v-if="item.excel_price" class="font-bold text-emerald-700 mr-1">
+          ({{ Number(item.excel_price).toLocaleString('fa-IR') }} تومان)
+        </span>
       </div>
     </div>
   </div>

@@ -33,11 +33,26 @@
       <PlusCircle :size="14" />
       <span>{{ formatNumberFa(createdProducts) }} کالای جدید</span>
     </div>
+
+    <!-- Chip 5: Active Profit / Rounding Applied -->
+    <div
+      v-if="(appliedProfitPercent && appliedProfitPercent > 0) || (appliedRoundingRule && appliedRoundingRule !== 'no_rounding')"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-50 text-pink-700 text-xs font-bold border border-pink-200"
+    >
+      <Calculator :size="14" />
+      <span>
+        فرمول اعمال‌شده:
+        <template v-if="appliedProfitPercent && appliedProfitPercent > 0">+{{ formatNumberFa(appliedProfitPercent) }}٪ سود</template>
+        <template v-if="appliedProfitPercent && appliedProfitPercent > 0 && appliedRoundingRule && appliedRoundingRule !== 'no_rounding'"> • </template>
+        <template v-if="appliedRoundingRule === 'round_1000'">رند به ۱,۰۰۰ تومان</template>
+        <template v-else-if="appliedRoundingRule === 'round_10000'">رند به ۱۰,۰۰۰ تومان</template>
+      </span>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Package, TrendingUp, AlertCircle, PlusCircle, FileSpreadsheet } from 'lucide-vue-next';
+import { Package, TrendingUp, AlertCircle, PlusCircle, FileSpreadsheet, Calculator } from 'lucide-vue-next';
 import { formatNumberFa } from '../../../utils/formatters';
 
 defineProps<{
@@ -46,6 +61,8 @@ defineProps<{
   outOfStock: number;
   createdProducts?: number;
   detectedSoftware?: string;
+  appliedProfitPercent?: number;
+  appliedRoundingRule?: string;
 }>();
 </script>
 

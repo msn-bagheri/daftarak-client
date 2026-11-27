@@ -1,4 +1,5 @@
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { API_BASE_URL, getTenantHeaders } from '../../../config/api';
 import type { PricingSettings, RoundingOption } from '../types';
 
 export function useTransformations() {
@@ -7,19 +8,16 @@ export function useTransformations() {
 
   const settings = ref<PricingSettings>({
     strategy: 'fixed_all',
-    profitPercent: 15,
-    roundingRule: 'round_1000',
-    categoryRules: [
-      { id: 'cat-1', name: 'کابل و شارژر', profitPercent: 20 },
-      { id: 'cat-2', name: 'هدفون و هندزفری', profitPercent: 18 },
-      { id: 'cat-3', name: 'لوازم جانبی موبایل', profitPercent: 25 },
-    ],
-    safetyThresholdEnabled: true,
-    safetyThresholdMinStock: 3,
+    profitPercent: 0,
+    roundingRule: 'no_rounding',
+    categoryRules: [],
+    safetyThresholdEnabled: false,
+    safetyThresholdMinStock: 0,
   });
 
   function calculateSamplePrice(baseAmount = 100000): number {
-    const profit = (baseAmount * settings.value.profitPercent) / 100;
+    const pct = Math.max(0, Number(settings.value.profitPercent || 0));
+    const profit = (baseAmount * pct) / 100;
     const raw = baseAmount + profit;
 
     switch (settings.value.roundingRule) {
@@ -37,20 +35,56 @@ export function useTransformations() {
     return calculateSamplePrice(100000);
   });
 
-  function saveSettings() {
+  async function loadSettings() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/transformations/active/`, {
+        headers: getTenantHeaders(),
+        credentials: 'include',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.result) {
+        settings.value.profitPercent = Number(data.result.profit_percent ?? 0);
+        settings.value.roundingRule = (data.result.rounding_rule || 'no_rounding') as RoundingOption;
+      }
+    } catch {
+      // Keep default 0% / no_rounding when offline
+    }
+  }
+
+  async function saveSettings() {
     isSaving.value = true;
-    setTimeout(() => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/transformations/active/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getTenantHeaders() },
+        credentials: 'include',
+        body: JSON.stringify({
+          profit_percent: Number(settings.value.profitPercent || 0),
+          rounding_rule: settings.value.roundingRule,
+        }),
+      });
+      const data = await res.json();
+      saveToast.value = res.ok
+        ? (data?.message || 'تنظیمات درصد سود و رندسازی ذخیره شد')
+        : (data?.message || 'خطا در ذخیره تنظیمات');
+    } catch {
+      saveToast.value = 'خطا در برقراری ارتباط با سرور';
+    } finally {
       isSaving.value = false;
-      saveToast.value = 'تنظیمات سود و موجودی با موفقیت ذخیره شد';
       setTimeout(() => {
         saveToast.value = null;
       }, 3000);
-    }, 400);
+    }
   }
 
   function setRoundingRule(rule: RoundingOption) {
     settings.value.roundingRule = rule;
   }
+
+  onMounted(() => {
+    loadSettings();
+  });
 
   return {
     settings,
@@ -58,6 +92,7 @@ export function useTransformations() {
     saveToast,
     liveCalculatedPrice,
     calculateSamplePrice,
+    loadSettings,
     saveSettings,
     setRoundingRule,
   };

@@ -17,15 +17,18 @@
     </div>
 
     <!-- Toast Notification -->
-    <transition name="fade">
-      <div 
-        v-if="toastMessage" 
-        class="fixed bottom-6 left-6 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl flex items-center gap-2"
-      >
-        <CheckCircle2 :size="16" class="text-emerald-400" />
-        <span>{{ toastMessage }}</span>
-      </div>
-    </transition>
+    <Teleport to="body">
+      <transition name="fade">
+        <div 
+          v-if="toastMessage" 
+          class="fixed bottom-6 left-6 z-[100] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl flex items-center gap-2"
+          dir="rtl"
+        >
+          <CheckCircle2 :size="16" class="text-emerald-400" />
+          <span>{{ toastMessage }}</span>
+        </div>
+      </transition>
+    </Teleport>
 
     <!-- Supplier Cards (or Empty State) -->
     <div v-if="suppliers.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-5">

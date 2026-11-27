@@ -174,6 +174,54 @@ export function useSyncEngine() {
     }
   }
 
+  async function startWooOAuth(url: string, storeName: string) {
+    try {
+      const res = await fetch('/api/publishing/wc-auth/start/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getTenantHeaders() },
+        credentials: 'include',
+        body: JSON.stringify({
+          base_url: url.trim().replace(/\/+$/, ''),
+          store_name: storeName.trim() || 'فروشگاه من',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.result?.authorize_url) {
+        window.location.href = data.result.authorize_url;
+        return;
+      }
+      testSuccessAlert.value = data?.message || 'خطا در ساخت لینک اتصال خودکار ووکامرس.';
+    } catch {
+      testSuccessAlert.value = 'خطا در برقراری ارتباط با سرور.';
+    }
+  }
+
+  async function disconnectWoo() {
+    try {
+      const res = await fetch('/api/publishing/configs/active/', {
+        method: 'DELETE',
+        headers: getTenantHeaders(),
+        credentials: 'include',
+      });
+      if (res.ok) {
+        wooConnection.value.status = 'disconnected';
+        wooConnection.value.siteUrl = '';
+        wooConnection.value.consumerKey = '';
+        wooConnection.value.consumerSecret = '';
+        wooConnection.value.title = 'فروشگاه ووکامرس';
+        wooConnection.value.storeName = '';
+        wooConnection.value.details = 'آماده اتصال';
+        setStoreName('فروشگاه ووکامرس من');
+        testSuccessAlert.value = 'کلیدهای اتصال با موفقیت حذف و اتصال قطع شد.';
+        setTimeout(() => {
+          testSuccessAlert.value = null;
+        }, 4000);
+      }
+    } catch {
+      testSuccessAlert.value = 'خطا در حذف کلیدهای اتصال.';
+    }
+  }
+
   function saveDigikalaKey(apiKey: string) {
     digikalaConnection.value.apiKey = apiKey;
     digikalaConnection.value.status = apiKey ? 'connected' : 'disconnected';
@@ -202,6 +250,8 @@ export function useSyncEngine() {
     testConnection,
     pullStoreCatalog,
     saveWooKeys,
+    startWooOAuth,
+    disconnectWoo,
     saveDigikalaKey,
   };
 }

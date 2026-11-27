@@ -27,6 +27,24 @@
       <span>{{ errorMessage }}</span>
     </div>
 
+    <!-- Active Profit/Rounding Notice -->
+    <div
+      v-if="activeProfitPercent > 0 || activeRoundingRule !== 'no_rounding'"
+      class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-indigo-900 text-xs font-bold flex items-center justify-between flex-wrap gap-2 mb-5"
+    >
+      <div class="flex items-center gap-2">
+        <Calculator :size="16" class="text-indigo-600 shrink-0" />
+        <span>
+          فرمول فعال قیمت‌گذاری:
+          <template v-if="activeProfitPercent > 0">+{{ activeProfitPercent.toLocaleString('fa-IR') }}٪ سود</template>
+          <template v-if="activeProfitPercent > 0 && activeRoundingRule !== 'no_rounding'"> و </template>
+          <template v-if="activeRoundingRule === 'round_1000'">رند به ۱,۰۰۰ تومان</template>
+          <template v-else-if="activeRoundingRule === 'round_10000'">رند به ۱۰,۰۰۰ تومان</template>
+          به‌صورت خودکار روی قیمت‌های اکسل اعمال می‌شود.
+        </span>
+      </div>
+    </div>
+
     <!-- Top Section (Dropzone) -->
     <FileDropzone 
       :file="selectedFile" 
@@ -38,11 +56,13 @@
     <!-- Auto-Detection Banner (Post-Upload) -->
     <AutoDetectionBanner 
       v-if="report"
-      :total-products="report.total_rows || 250"
-      :price-changes="report.price_changed_count || 45"
-      :out-of-stock="report.out_of_stock_count || 3"
+      :total-products="report.total_rows || 0"
+      :price-changes="report.price_changed_count || 0"
+      :out-of-stock="report.out_of_stock_count || 0"
       :created-products="report.created_count || 0"
       :detected-software="report.detected_software"
+      :applied-profit-percent="report.applied_profit_percent ?? activeProfitPercent"
+      :applied-rounding-rule="report.applied_rounding_rule ?? activeRoundingRule"
     />
 
     <!-- Live Celery Progress Bar -->
@@ -72,21 +92,30 @@
 
     <!-- Clean Diff Table (4 Columns) with Sticky Action Footer -->
     <DiffTable 
-      v-if="report && report.matched_items.length > 0" 
+      v-if="report && report.matched_items && report.matched_items.length > 0" 
       :items="report.matched_items" 
       :is-committing="isCommitting"
+      :applied-profit-percent="report.applied_profit_percent ?? activeProfitPercent"
+      :applied-rounding-rule="report.applied_rounding_rule ?? activeRoundingRule"
       @commit="uploadAndProcess(true)"
+    />
+
+    <!-- Unmatched / New Products from Excel -->
+    <UnmatchedList
+      v-if="report && report.unmatched_items && report.unmatched_items.length > 0"
+      :items="report.unmatched_items"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Sparkles, CheckCircle2, AlertCircle } from 'lucide-vue-next';
+import { Sparkles, CheckCircle2, AlertCircle, Calculator } from 'lucide-vue-next';
 import { useExcelSync } from './composables/useExcelSync';
 import FileDropzone from './components/FileDropzone.vue';
 import AutoDetectionBanner from './components/AutoDetectionBanner.vue';
 import PublishProgressBar from './components/PublishProgressBar.vue';
 import DiffTable from './components/DiffTable.vue';
+import UnmatchedList from './components/UnmatchedList.vue';
 
 const {
   selectedFile,
@@ -95,6 +124,8 @@ const {
   report,
   errorMessage,
   successMessage,
+  activeProfitPercent,
+  activeRoundingRule,
   setFile,
   loadSampleData,
   loadSamplePreset,

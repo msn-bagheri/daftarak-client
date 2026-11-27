@@ -1,5 +1,39 @@
 <template>
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-24">
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden mb-6">
+    <!-- Top Action Bar -->
+    <div class="p-4 bg-gradient-to-l from-blue-50/70 via-white to-white border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-3">
+      <div class="text-xs text-slate-600 font-medium flex items-center flex-wrap gap-2">
+        <span v-if="actionableCount > 0">
+          <strong class="text-slate-900 font-black">{{ formatNumberFa(actionableCount) }} کالا</strong> آماده به‌روزرسانی یا ثبت در فروشگاه است.
+        </span>
+        <span v-else class="text-emerald-700 font-bold">
+          ✓ همه کالاهای تطبیق‌یافته با فروشگاه کاملاً به‌روز هستند و تغییری برای اعمال وجود ندارد.
+        </span>
+
+        <span
+          v-if="(appliedProfitPercent && appliedProfitPercent > 0) || (appliedRoundingRule && appliedRoundingRule !== 'no_rounding')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold shadow-2xs"
+        >
+          <span>فرمول فعال:</span>
+          <template v-if="appliedProfitPercent && appliedProfitPercent > 0">+{{ formatNumberFa(appliedProfitPercent) }}٪ سود</template>
+          <template v-if="appliedProfitPercent && appliedProfitPercent > 0 && appliedRoundingRule && appliedRoundingRule !== 'no_rounding'"> • </template>
+          <template v-if="appliedRoundingRule === 'round_1000'">رند ۱,۰۰۰ تومان</template>
+          <template v-else-if="appliedRoundingRule === 'round_10000'">رند ۱۰,۰۰۰ تومان</template>
+        </span>
+      </div>
+
+      <button 
+        type="button" 
+        class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        :disabled="isCommitting || actionableCount === 0"
+        @click="$emit('commit')"
+      >
+        <span v-if="isCommitting">در حال اعمال روی فروشگاه...</span>
+        <span v-else-if="actionableCount > 0">اعمال تغییرات روی فروشگاه ({{ formatNumberFa(actionableCount) }} کالا)</span>
+        <span v-else>تغییری برای اعمال وجود ندارد</span>
+      </button>
+    </div>
+
     <!-- Filter & Search Toolbar -->
     <div class="p-4 bg-slate-50/50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
       <!-- Search Box -->
@@ -105,7 +139,12 @@
           <tr 
             v-for="item in paginatedItems" 
             :key="item.row_number"
-            class="hover:bg-slate-50/50 transition-colors"
+            class="transition-colors"
+            :class="item.match_type === 'created'
+              ? 'bg-blue-50/60 hover:bg-blue-50 border-r-4 border-r-blue-500'
+              : item.diff?.has_changes
+                ? 'bg-amber-50/70 hover:bg-amber-50 border-r-4 border-r-amber-400'
+                : 'bg-white hover:bg-slate-50/50'"
           >
             <!-- Column 1: نام کالا (همراه با کد یا SKU) -->
             <td class="py-3.5 px-5">
@@ -162,15 +201,30 @@
 
             <!-- Column 3: قیمت جدید -->
             <td class="py-3.5 px-5 whitespace-nowrap">
-              <span 
-                v-if="item.diff?.changes?.regular_price" 
-                class="font-bold text-emerald-600 text-sm"
-              >
-                {{ formatNumberFa(item.diff.changes.regular_price.new) }} تومان
-              </span>
-              <span v-else class="text-slate-700 text-xs">
-                {{ formatNumberFa(item.current_price || '—') }} تومان
-              </span>
+              <div v-if="item.diff?.changes?.regular_price" class="inline-flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-emerald-600 text-sm">
+                  {{ formatNumberFa(item.diff.changes.regular_price.new) }} تومان
+                </span>
+                <span
+                  v-if="appliedProfitPercent && appliedProfitPercent > 0"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                  title="محاسبه‌شده بر اساس فرمول قیمت و سود"
+                >
+                  +{{ formatNumberFa(appliedProfitPercent) }}٪ سود
+                </span>
+              </div>
+              <div v-else class="inline-flex items-center gap-2 flex-wrap">
+                <span class="text-slate-700 text-xs">
+                  {{ formatNumberFa(item.current_price || '—') }} تومان
+                </span>
+                <span
+                  v-if="appliedProfitPercent && appliedProfitPercent > 0 && item.current_price"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
+                  title="محاسبه‌شده بر اساس فرمول قیمت و سود"
+                >
+                  +{{ formatNumberFa(appliedProfitPercent) }}٪ سود
+                </span>
+              </div>
             </td>
 
             <!-- Column 4: وضعیت موجودی -->
@@ -211,24 +265,6 @@
       @change-page="setPage"
       @update:page-size="setPageSize"
     />
-
-    <!-- Sticky Action Footer with Single Primary Button -->
-    <div class="sticky bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg flex items-center justify-between z-20">
-      <div class="text-xs text-slate-600 font-medium hidden sm:block">
-        با اعمال تغییرات، قیمت‌ها و موجودی بلافاصله در فروشگاه شما به‌روز خواهند شد.
-      </div>
-
-      <button 
-        type="button" 
-        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-        :disabled="isCommitting || allItems.length === 0"
-        @click="$emit('commit')"
-      >
-        <span>
-          {{ isCommitting ? 'در حال اعمال روی فروشگاه...' : `اعمال تغییرات روی فروشگاه (${formatNumberFa(allItems.length)} کالا)` }}
-        </span>
-      </button>
-    </div>
   </div>
 </template>
 
@@ -243,6 +279,8 @@ import TablePagination from './TablePagination.vue';
 const props = defineProps<{
   items: MatchedItem[];
   isCommitting: boolean;
+  appliedProfitPercent?: number;
+  appliedRoundingRule?: string;
 }>();
 
 defineEmits<{
@@ -266,6 +304,10 @@ const changedCount = computed(() => {
 
 const createdCount = computed(() => {
   return allItems.value.filter(i => i.match_type === 'created').length;
+});
+
+const actionableCount = computed(() => {
+  return allItems.value.filter(i => i.diff?.has_changes || i.match_type === 'created').length;
 });
 
 const priceChangedCount = computed(() => {
