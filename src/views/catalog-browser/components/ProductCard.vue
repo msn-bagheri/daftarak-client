@@ -3,11 +3,18 @@
     <!-- Left Section: 48x48 Thumbnail + Title + Supplier SKU -->
     <div class="flex items-center gap-3.5 w-full sm:w-5/12">
       <img 
+        v-if="product.imageUrl"
         :src="product.imageUrl" 
         :alt="product.name" 
         class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-100 bg-slate-50"
         loading="lazy"
       />
+      <div
+        v-else
+        class="w-12 h-12 rounded-xl shrink-0 border border-slate-200/80 bg-slate-50 text-slate-400 flex items-center justify-center"
+      >
+        <Package :size="20" />
+      </div>
       <div class="min-w-0">
         <h3 class="text-sm font-bold text-slate-900 leading-snug truncate" :title="product.name">
           {{ product.name }}
@@ -18,22 +25,25 @@
       </div>
     </div>
 
-    <!-- Center Section: Buy Price & Sale Price (with profit) -->
+    <!-- Center Section: Regular Price & Sale Price -->
     <div class="flex items-center justify-between sm:justify-start gap-6 w-full sm:w-4/12 border-t sm:border-t-0 border-slate-100 pt-3 sm:pt-0">
-      <div>
-        <div class="text-[11px] text-slate-400 font-medium">قیمت خرید عمده:</div>
-        <div class="text-xs font-bold text-slate-700">
+      <div v-if="product.salePrice > 0 && product.salePrice < product.costPrice">
+        <div class="text-[11px] text-slate-400 font-medium">قیمت اصلی:</div>
+        <div class="text-xs font-bold text-slate-400 line-through">
           {{ formatNumberFa(product.costPrice) }} تومان
         </div>
       </div>
 
       <div>
         <div class="text-[11px] text-slate-400 font-medium">قیمت فروش در سایت:</div>
-        <div class="text-sm font-black text-blue-700">
-          {{ formatNumberFa(product.salePrice) }} تومان
+        <div v-if="product.salePrice > 0 || product.costPrice > 0" class="text-sm font-black text-blue-700">
+          {{ formatNumberFa(product.salePrice > 0 ? product.salePrice : product.costPrice) }} تومان
         </div>
-        <div class="text-[10px] text-emerald-600 font-bold">
-          (سود: {{ formatNumberFa(product.profit) }} تومان)
+        <div v-else class="text-xs font-bold text-slate-400">
+          بدون قیمت
+        </div>
+        <div v-if="product.salePrice > 0 && product.salePrice < product.costPrice" class="text-[10px] text-emerald-600 font-bold">
+          فروش ویژه (تخفیف‌خورده)
         </div>
       </div>
     </div>
@@ -77,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { Package } from 'lucide-vue-next';
 import { formatNumberFa, toPersianDigits } from '../../../utils/formatters';
 import type { ProductItem } from '../types';
 

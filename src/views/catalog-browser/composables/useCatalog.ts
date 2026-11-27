@@ -1,134 +1,141 @@
-import { ref, computed } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
+import { API_BASE_URL, getTenantHeaders } from '../../../config/api';
 import type { ProductItem, CatalogFilterTab } from '../types';
 
-const initialProducts: ProductItem[] = [
-  {
-    id: 'p-1',
-    name: 'هدفون بلوتوثی هیسکا مدل B12',
-    sku: 'HSK-B12',
-    costPrice: 340000,
-    salePrice: 408000,
-    profit: 68000,
-    stockQuantity: 15,
-    isAvailable: true,
-    hasPriceChange: false,
-    hasCategory: true,
-    isActiveOnSite: true,
-    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&q=80',
-  },
-  {
-    id: 'p-2',
-    name: 'شارژر دیواری فست هیسکا H-20',
-    sku: 'HSK-H20',
-    costPrice: 190000,
-    salePrice: 228000,
-    profit: 38000,
-    stockQuantity: 42,
-    isAvailable: true,
-    hasPriceChange: true,
-    hasCategory: true,
-    isActiveOnSite: true,
-    imageUrl: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=100&q=80',
-  },
-  {
-    id: 'p-3',
-    name: 'ماوس ارگونومیک بی‌سیم لاجیتک MX Master 3S',
-    sku: 'LOG-MX3S',
-    costPrice: 5200000,
-    salePrice: 6240000,
-    profit: 1040000,
-    stockQuantity: 0,
-    isAvailable: false,
-    hasPriceChange: false,
-    hasCategory: true,
-    isActiveOnSite: false,
-    imageUrl: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=100&q=80',
-  },
-  {
-    id: 'p-4',
-    name: 'کابل تایپ سی به لایتنینگ بیسوس ۱۰۰ وات',
-    sku: 'BS-CL100',
-    costPrice: 120000,
-    salePrice: 144000,
-    profit: 24000,
-    stockQuantity: 85,
-    isAvailable: true,
-    hasPriceChange: true,
-    hasCategory: false,
-    isActiveOnSite: true,
-    imageUrl: 'https://images.unsplash.com/photo-1609592426868-80e227526fa1?w=100&q=80',
-  },
-  {
-    id: 'p-5',
-    name: 'پاوربانک ۲۰۰۰۰ میلی‌آمپر شیائومی Redmi',
-    sku: 'MI-PB-20K',
-    costPrice: 950000,
-    salePrice: 1140000,
-    profit: 190000,
-    stockQuantity: 28,
-    isAvailable: true,
-    hasPriceChange: false,
-    hasCategory: true,
-    isActiveOnSite: true,
-    imageUrl: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=100&q=80',
-  },
-  {
-    id: 'p-6',
-    name: 'اسپیکر قابل حمل جی‌بی‌ال مدل Charge 5',
-    sku: 'JBL-CHG5',
-    costPrice: 6800000,
-    salePrice: 8160000,
-    profit: 1360000,
-    stockQuantity: 0,
-    isAvailable: false,
-    hasPriceChange: true,
-    hasCategory: true,
-    isActiveOnSite: false,
-    imageUrl: 'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=100&q=80',
-  },
-];
-
 export function useCatalog() {
-  const products = ref<ProductItem[]>(initialProducts);
+  const products = ref<ProductItem[]>([]);
+  const isLoading = ref<boolean>(false);
   const searchQuery = ref<string>('');
   const activeFilter = ref<CatalogFilterTab>('all');
 
-  function toggleProductActive(productId: string) {
+  const currentPage = ref<number>(1);
+  const pageSize = ref<number>(25);
+  const totalItems = ref<number>(0);
+
+  const totalPages = computed(() => Math.max(1, Math.ceil(totalItems.value / pageSize.value)));
+  const startIndex = computed(() => (totalItems.value === 0 ? 0 : (currentPage.value - 1) * pageSize.value + 1));
+  const endIndex = computed(() => Math.min(totalItems.value, currentPage.value * pageSize.value));
+
+  let searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  async function fetchProducts() {
+    isLoading.value = true;
+    try {
+      const params = new URLSearchParams({
+        page: String(currentPage.value),
+        page_size: String(pageSize.value),
+      });
+      if (searchQuery.value.trim()) {
+        params.set('search', searchQuery.value.trim());
+      }
+      if (activeFilter.value !== 'all') {
+        params.set('filter_tab', activeFilter.value);
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/catalog/products/?${params.toString()}`, {
+        headers: getTenantHeaders(),
+        credentials: 'include',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = Array.isArray(data?.results) ? data.results : Array.isArray(data?.result) ? data.result : [];
+      totalItems.value = typeof data?.count === 'number' ? data.count : rows.length;
+
+      products.value = rows.map((p: any) => {
+        const regPrice = Number(p.regular_price || 0);
+        const salePrice = Number(p.sale_price || p.regular_price || 0);
+        const stockQty = Number(p.stock_quantity ?? 0);
+        const primaryImg = p.images?.find((img: any) => img.is_primary) || p.images?.[0];
+
+        return {
+          id: String(p.id),
+          name: p.name || 'بدون نام',
+          sku: p.sku || p.external_id || '—',
+          costPrice: regPrice,
+          salePrice,
+          profit: Math.max(0, salePrice - regPrice),
+          stockQuantity: stockQty,
+          isAvailable: stockQty > 0 && p.stock_status !== 'outofstock',
+          hasPriceChange: salePrice !== regPrice,
+          hasCategory: Boolean(p.internal_category),
+          isActiveOnSite: p.status !== 'rejected',
+          imageUrl: primaryImg?.source_url || primaryImg?.downloaded_path || '',
+        } as ProductItem;
+      });
+    } catch {
+      // Keep current list on network error
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function toggleProductActive(productId: string) {
     const item = products.value.find(p => p.id === productId);
-    if (item) {
-      item.isActiveOnSite = !item.isActiveOnSite;
+    if (!item) return;
+    const nextActive = !item.isActiveOnSite;
+    item.isActiveOnSite = nextActive;
+    const action = nextActive ? 'approve' : 'reject';
+    try {
+      await fetch(`${API_BASE_URL}/api/catalog/products/${productId}/${action}/`, {
+        method: 'POST',
+        headers: getTenantHeaders(),
+        credentials: 'include',
+      });
+    } catch {
+      item.isActiveOnSite = !nextActive;
     }
   }
 
   const filteredProducts = computed(() => {
-    let list = products.value;
-
-    // Filter pill logic
     if (activeFilter.value === 'price-changed') {
-      list = list.filter(p => p.hasPriceChange);
-    } else if (activeFilter.value === 'out-of-stock') {
-      list = list.filter(p => !p.isAvailable);
-    } else if (activeFilter.value === 'uncategorized') {
-      list = list.filter(p => !p.hasCategory);
+      return products.value.filter(p => p.hasPriceChange);
     }
+    return products.value;
+  });
 
-    // Search query
-    if (searchQuery.value.trim()) {
-      const q = searchQuery.value.trim().toLowerCase();
-      list = list.filter(p => 
-        p.name.toLowerCase().includes(q) || 
-        p.sku.toLowerCase().includes(q)
-      );
-    }
+  function setPage(page: number) {
+    currentPage.value = page;
+    fetchProducts();
+  }
 
-    return list;
+  function setPageSize(size: number) {
+    pageSize.value = size;
+    currentPage.value = 1;
+    fetchProducts();
+  }
+
+  watch(activeFilter, () => {
+    currentPage.value = 1;
+    fetchProducts();
+  });
+
+  watch(searchQuery, () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      currentPage.value = 1;
+      fetchProducts();
+    }, 300);
+  });
+
+  onMounted(() => {
+    fetchProducts();
   });
 
   return {
     products,
+    isLoading,
     searchQuery,
     activeFilter,
     filteredProducts,
+    currentPage,
+    pageSize,
+    totalItems,
+    totalPages,
+    startIndex,
+    endIndex,
+    setPage,
+    setPageSize,
+    fetchProducts,
     toggleProductActive,
   };
 }

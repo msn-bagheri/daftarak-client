@@ -25,7 +25,7 @@
     </div>
 
     <!-- Connection Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="grid gap-5" :class="FEATURE_FLAGS.enableMarketplaces ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'">
       <!-- Card 1: فروشگاه ووکامرس -->
       <StoreCard 
         :connection="wooConnection" 
@@ -35,6 +35,7 @@
 
       <!-- Card 2: پنل فروشندگان دیجی‌کالا -->
       <StoreCard 
+        v-if="FEATURE_FLAGS.enableMarketplaces"
         :connection="digikalaConnection" 
         @edit="isEditingDigikalaModal = true" 
       />
@@ -95,7 +96,7 @@
 
     <!-- Modal 2: اتصال دیجی‌کالا -->
     <DigikalaModal 
-      v-if="isEditingDigikalaModal" 
+      v-if="FEATURE_FLAGS.enableMarketplaces && isEditingDigikalaModal" 
       :initial-api-key="digikalaConnection.apiKey" 
       @close="isEditingDigikalaModal = false" 
       @save="saveDigikalaKey" 
@@ -105,6 +106,7 @@
 
 <script setup lang="ts">
 import { Activity, CheckCircle2, RefreshCw, DownloadCloud } from 'lucide-vue-next';
+import { FEATURE_FLAGS } from '../../config/features';
 import { useSyncEngine } from './composables/useSyncEngine';
 import StoreCard from './components/StoreCard.vue';
 import WooCommerceModal from './components/WooCommerceModal.vue';

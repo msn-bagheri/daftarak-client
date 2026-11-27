@@ -10,7 +10,7 @@
     <input 
       ref="fileInputRef" 
       type="file" 
-      accept=".xlsx, .xls, .csv" 
+      accept=".xlsx, .xlsm, .csv" 
       class="hidden" 
       @change="onFileChange"
     />
@@ -25,15 +25,20 @@
       </h3>
 
       <p class="text-xs sm:text-sm text-slate-500 font-medium mb-4">
-        {{ file ? 'فایل با موفقیت انتخاب شد. برای تغییر کلیک کنید.' : 'پشتیبانی از فرمت‌های xlsx, xls, csv' }}
+        {{ file ? 'فایل با موفقیت انتخاب شد. برای تغییر کلیک کنید.' : 'پشتیبانی از فرمت‌های xlsx و csv' }}
       </p>
+
+      <div
+        v-if="validationError"
+        class="mb-4 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold max-w-lg"
+        @click.stop
+      >
+        {{ validationError }}
+      </div>
 
       <div class="flex items-center gap-2" @click.stop>
         <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-mono font-bold">
           .xlsx
-        </span>
-        <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-mono font-bold">
-          .xls
         </span>
         <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-mono font-bold">
           .csv
@@ -122,6 +127,21 @@ const presets = [
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
+const validationError = ref<string | null>(null);
+
+function validateAndEmitFile(selected: File) {
+  validationError.value = null;
+  const lower = selected.name.toLowerCase();
+  if (lower.endsWith('.xls')) {
+    validationError.value = 'فرمت قدیمی .xls پشتیبانی نمی‌شود. لطفاً فایل را در اکسل باز کرده و با فرمت .xlsx (یا .csv) ذخیره (Save As) کنید.';
+    return;
+  }
+  if (!lower.endsWith('.xlsx') && !lower.endsWith('.xlsm') && !lower.endsWith('.csv')) {
+    validationError.value = 'فرمت فایل پشتیبانی نمی‌شود. لطفاً فایل با فرمت .xlsx یا .csv انتخاب کنید.';
+    return;
+  }
+  emit('file-selected', selected);
+}
 
 function triggerFileInput() {
   fileInputRef.value?.click();
@@ -130,14 +150,15 @@ function triggerFileInput() {
 function onFileChange(event: Event) {
   const target = event.target as HTMLInputElement;
   if (target.files && target.files.length > 0) {
-    emit('file-selected', target.files[0]);
+    validateAndEmitFile(target.files[0]);
+    target.value = '';
   }
 }
 
 function handleDrop(event: DragEvent) {
   isDragging.value = false;
   if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
-    emit('file-selected', event.dataTransfer.files[0]);
+    validateAndEmitFile(event.dataTransfer.files[0]);
   }
 }
 </script>

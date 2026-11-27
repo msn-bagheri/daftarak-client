@@ -8,36 +8,23 @@
     />
 
     <main>
-      <!-- Hero Section with Value Prop, CTA & Mockup Preview -->
+      <!-- Hero Section -->
       <LandingHero
         :product="mockProduct"
         @navigate="handleNavigate"
         @open-auth="mode => $emit('open-auth', mode)"
       />
 
-      <!-- Supported Channels & Marketplaces Strip -->
-      <MarketplaceStrip
-        :channels="channelPartners"
-      />
-
-      <!-- Straightforward 3 Benefit Cards Grid -->
-      <FeatureHighlights />
-
-      <!-- Why Daftarak & Real Business Impact Section -->
-      <WhyDaftarakSection
-        :metrics="trustMetrics"
-        @navigate="handleNavigate"
+      <!-- Interactive No-Signup Dry-Run Sandbox -->
+      <NoSignupSandbox
         @open-auth="mode => $emit('open-auth', mode)"
       />
 
-      <!-- Pricing & Subscription Plans (Shaparak Compliance) -->
+      <!-- Visual Before vs. After Comparison Table -->
+      <BeforeAfterComparison />
+
+      <!-- Simple, Transparent Pricing -->
       <PricingPlansSection
-        @open-auth="mode => $emit('open-auth', mode)"
-      />
-
-      <!-- High-Converting CTA Banner -->
-      <ConversionCta
-        @navigate="handleNavigate"
         @open-auth="mode => $emit('open-auth', mode)"
       />
     </main>
@@ -57,11 +44,9 @@ import type { NavTab } from './types';
 
 import LandingNavbar from './components/LandingNavbar.vue';
 import LandingHero from './components/LandingHero.vue';
-import MarketplaceStrip from './components/MarketplaceStrip.vue';
-import FeatureHighlights from './components/FeatureHighlights.vue';
-import WhyDaftarakSection from './components/WhyDaftarakSection.vue';
+import NoSignupSandbox from './components/NoSignupSandbox.vue';
+import BeforeAfterComparison from './components/BeforeAfterComparison.vue';
 import PricingPlansSection from './components/PricingPlansSection.vue';
-import ConversionCta from './components/ConversionCta.vue';
 import LandingFooter from './components/LandingFooter.vue';
 
 const emit = defineEmits<{
@@ -70,8 +55,6 @@ const emit = defineEmits<{
 }>();
 
 const {
-  trustMetrics,
-  channelPartners,
   mockProduct,
 } = useLandingPage();
 

@@ -21,15 +21,15 @@
           <Sparkles :size="22" />
         </div>
         <h2 class="text-xl font-black text-slate-900 tracking-tight">
-          {{ mode === 'login' ? 'ورود به حساب کاربری' : 'ایجاد حساب کاربری جدید' }}
+          {{ headerTitle }}
         </h2>
         <p class="text-xs text-slate-500 mt-1">
-          {{ mode === 'login' ? 'برای مدیریت کالاها و همگام‌سازی فروشگاه وارد شوید' : 'در کمتر از ۲ دقیقه ثبت‌نام کرده و فروشگاه خود را متصل کنید' }}
+          {{ headerSubtitle }}
         </p>
       </div>
 
-      <!-- Mode Switcher Tabs -->
-      <div class="flex items-center p-1 bg-slate-100 rounded-xl mb-6">
+      <!-- Mode Switcher Tabs (Login / Register) -->
+      <div v-if="mode !== 'forgot'" class="flex items-center p-1 bg-slate-100 rounded-xl mb-6">
         <button 
           type="button" 
           class="flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer text-center"
@@ -44,7 +44,7 @@
           :class="mode === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
           @click="switchMode('register')"
         >
-          ثبت‌نام
+          ثبت‌نام سریع
         </button>
       </div>
 
@@ -57,33 +57,39 @@
         <span class="leading-relaxed">{{ authError }}</span>
       </div>
 
-      <!-- Login Form -->
+      <!-- ================= 1. LOGIN FORM ================= -->
       <form v-if="mode === 'login'" class="space-y-4" @submit.prevent="handleLogin">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            نام کاربری
-          </label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">شماره موبایل</label>
           <div class="relative">
-            <User :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Phone :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input 
-              v-model="loginUsername" 
-              type="text" 
-              class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-              placeholder="نام کاربری خود را وارد کنید" 
+              v-model="phone" 
+              type="tel" 
+              dir="ltr"
+              class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-left font-mono"
+              placeholder="09123456789" 
               required 
-              autocomplete="username"
+              autocomplete="tel"
             />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            رمز عبور
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700">رمز عبور</label>
+            <button
+              type="button"
+              class="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+              @click="switchMode('forgot')"
+            >
+              فراموشی رمز عبور؟
+            </button>
+          </div>
           <div class="relative">
             <Lock :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input 
-              v-model="loginPassword" 
+              v-model="password" 
               :type="showPassword ? 'text' : 'password'" 
               class="w-full pr-10 pl-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono"
               placeholder="رمز عبور خود را وارد کنید" 
@@ -111,82 +117,108 @@
         </button>
       </form>
 
-      <!-- Register Form -->
-      <form v-else class="space-y-4" @submit.prevent="handleRegister">
+      <!-- ================= 2. REGISTER / FORGOT OTP FLOW ================= -->
+      <form v-else class="space-y-4" @submit.prevent="otpSent ? handleOtpSubmit() : handleRequestOtp()">
+        <!-- Phone Field -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            نام کاربری
-          </label>
-          <div class="relative">
-            <User :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <input 
-              v-model="regUsername" 
-              type="text" 
-              class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-              placeholder="یک نام کاربری انتخاب کنید (مثلاً shop_tehran)" 
-              required 
-              autocomplete="username"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            ایمیل <span class="text-slate-400 font-normal">(جهت بازیابی رمز عبور - اختیاری)</span>
-          </label>
-          <div class="relative">
-            <Mail :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <input 
-              v-model="regEmail" 
-              type="email" 
-              class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-              placeholder="you@example.com" 
-              autocomplete="email"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            رمز عبور
-          </label>
-          <div class="relative">
-            <Lock :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <input 
-              v-model="regPassword" 
-              :type="showPassword ? 'text' : 'password'" 
-              class="w-full pr-10 pl-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono"
-              placeholder="حداقل ۶ کاراکتر" 
-              required 
-              autocomplete="new-password"
-            />
-            <button 
-              type="button" 
-              class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-              @click="showPassword = !showPassword"
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700">شماره موبایل</label>
+            <button
+              v-if="otpSent"
+              type="button"
+              class="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+              @click="otpSent = false; clearError()"
             >
-              <EyeOff v-if="showPassword" :size="16" />
-              <Eye v-else :size="16" />
+              ویرایش شماره
             </button>
           </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            تکرار رمز عبور
-          </label>
           <div class="relative">
-            <Lock :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Phone :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input 
-              v-model="regPasswordConfirm" 
-              :type="showPassword ? 'text' : 'password'" 
-              class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono"
-              placeholder="رمز عبور را مجدداً وارد کنید" 
+              v-model="phone" 
+              type="tel" 
+              dir="ltr"
+              :disabled="otpSent"
+              class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-left font-mono disabled:opacity-70"
+              placeholder="09123456789" 
               required 
-              autocomplete="new-password"
+              autocomplete="tel"
             />
           </div>
         </div>
+
+        <!-- Step 2 Fields: OTP + Password -->
+        <template v-if="otpSent">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700">کد تایید پیامکی (۵ رقمی)</label>
+              <button
+                type="button"
+                class="text-[11px] font-bold cursor-pointer"
+                :class="resendCountdown > 0 ? 'text-slate-400 cursor-not-allowed' : 'text-blue-600 hover:text-blue-700'"
+                :disabled="resendCountdown > 0 || isLoading"
+                @click="handleRequestOtp"
+              >
+                {{ resendCountdown > 0 ? `ارسال مجدد (${resendCountdown} ثانیه)` : 'ارسال مجدد کد' }}
+              </button>
+            </div>
+            <div class="relative">
+              <KeyRound :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input 
+                v-model="otpCode" 
+                type="text" 
+                inputmode="numeric"
+                maxlength="6"
+                dir="ltr"
+                class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-black tracking-[0.3em] text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-center font-mono"
+                placeholder="-----" 
+                required 
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              {{ mode === 'forgot' ? 'رمز عبور جدید' : 'رمز عبور دلخواه' }}
+            </label>
+            <div class="relative">
+              <Lock :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input 
+                v-model="password" 
+                :type="showPassword ? 'text' : 'password'" 
+                class="w-full pr-10 pl-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono"
+                placeholder="حداقل ۶ کاراکتر" 
+                required 
+                autocomplete="new-password"
+              />
+              <button 
+                type="button" 
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                @click="showPassword = !showPassword"
+              >
+                <EyeOff v-if="showPassword" :size="16" />
+                <Eye v-else :size="16" />
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              {{ mode === 'forgot' ? 'تکرار رمز عبور جدید' : 'تکرار رمز عبور' }}
+            </label>
+            <div class="relative">
+              <Lock :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input 
+                v-model="passwordConfirm" 
+                :type="showPassword ? 'text' : 'password'" 
+                class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono"
+                placeholder="رمز عبور را مجدداً وارد کنید" 
+                required 
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+        </template>
 
         <button 
           type="submit" 
@@ -194,26 +226,38 @@
           :disabled="isLoading"
         >
           <span v-if="isLoading" class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-          <span>{{ isLoading ? 'در حال ایجاد حساب...' : 'ثبت‌نام و ورود به پنل' }}</span>
+          <span>{{ submitLabel }}</span>
         </button>
+
+        <div v-if="mode === 'forgot'" class="text-center pt-1">
+          <button
+            type="button"
+            class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
+            @click="switchMode('login')"
+          >
+            بازگشت به صفحه ورود
+          </button>
+        </div>
       </form>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed, onUnmounted } from 'vue';
 import {
   X,
   Sparkles,
-  User,
+  Phone,
   Lock,
-  Mail,
+  KeyRound,
   Eye,
   EyeOff,
   AlertCircle,
 } from 'lucide-vue-next';
 import { useAuth } from '../../composables/useAuth';
+
+type AuthModalMode = 'login' | 'register' | 'forgot';
 
 const props = withDefaults(defineProps<{
   initialMode?: 'login' | 'register';
@@ -226,46 +270,92 @@ const emit = defineEmits<{
   (e: 'success'): void;
 }>();
 
-const { login, register, isLoading, authError, clearError } = useAuth();
+const { sendOtp, login, register, resetPassword, isLoading, authError, clearError } = useAuth();
 
-const mode = ref<'login' | 'register'>(props.initialMode);
+const mode = ref<AuthModalMode>(props.initialMode);
 const showPassword = ref(false);
+const otpSent = ref(false);
+const resendCountdown = ref(0);
+let countdownTimer: ReturnType<typeof setInterval> | null = null;
 
-const loginUsername = ref('');
-const loginPassword = ref('');
+const phone = ref('');
+const otpCode = ref('');
+const password = ref('');
+const passwordConfirm = ref('');
 
-const regUsername = ref('');
-const regEmail = ref('');
-const regPassword = ref('');
-const regPasswordConfirm = ref('');
+const headerTitle = computed(() => {
+  if (mode.value === 'login') return 'ورود به حساب کاربری';
+  if (mode.value === 'forgot') return 'بازیابی رمز عبور';
+  return 'ساخت حساب کاربری با شماره موبایل';
+});
 
-function switchMode(newMode: 'login' | 'register') {
+const headerSubtitle = computed(() => {
+  if (mode.value === 'login') return 'شماره موبایل و رمز عبور خود را وارد کنید';
+  if (mode.value === 'forgot') return 'کد تایید به شماره موبایل شما پیامک می‌شود';
+  return 'فقط با تایید شماره موبایل، در ۳۰ ثانیه فروشگاه خود را متصل کنید';
+});
+
+const submitLabel = computed(() => {
+  if (isLoading.value) return 'لطفاً صبر کنید...';
+  if (!otpSent.value) return mode.value === 'forgot' ? 'ارسال کد بازیابی' : 'ارسال کد تایید پیامکی';
+  return mode.value === 'forgot' ? 'تغییر رمز عبور و ورود' : 'تایید کد و ورود به پنل';
+});
+
+function startCountdown(seconds = 60) {
+  if (countdownTimer) clearInterval(countdownTimer);
+  resendCountdown.value = seconds;
+  countdownTimer = setInterval(() => {
+    if (resendCountdown.value > 0) {
+      resendCountdown.value -= 1;
+    } else if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  }, 1000);
+}
+
+function switchMode(newMode: AuthModalMode) {
   mode.value = newMode;
+  otpSent.value = false;
+  otpCode.value = '';
+  password.value = '';
+  passwordConfirm.value = '';
   clearError();
 }
 
 async function handleLogin() {
-  const success = await login(loginUsername.value, loginPassword.value);
+  const success = await login(phone.value, password.value);
   if (success) {
     emit('success');
     emit('close');
   }
 }
 
-async function handleRegister() {
-  if (regPassword.value !== regPasswordConfirm.value) {
+async function handleRequestOtp() {
+  const purpose = mode.value === 'forgot' ? 'reset_password' : 'register';
+  const ok = await sendOtp(phone.value, purpose);
+  if (ok) {
+    otpSent.value = true;
+    startCountdown(60);
+  }
+}
+
+async function handleOtpSubmit() {
+  if (password.value !== passwordConfirm.value) {
     authError.value = 'رمز عبور با تکرار آن یکسان نیست.';
     return;
   }
-  const success = await register(
-    regUsername.value,
-    regEmail.value,
-    regPassword.value,
-    regPasswordConfirm.value
-  );
-  if (success) {
+  const ok = mode.value === 'forgot'
+    ? await resetPassword(phone.value, otpCode.value, password.value, passwordConfirm.value)
+    : await register(phone.value, otpCode.value, password.value, passwordConfirm.value);
+
+  if (ok) {
     emit('success');
     emit('close');
   }
 }
+
+onUnmounted(() => {
+  if (countdownTimer) clearInterval(countdownTimer);
+});
 </script>

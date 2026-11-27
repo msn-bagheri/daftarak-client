@@ -22,14 +22,27 @@ const getInitialUser = (): UserProfile | null => {
 };
 
 const currentUser = ref<UserProfile | null>(getInitialUser());
-
 const isAuthenticated = ref<boolean>(!!currentUser.value);
 const isLoading = ref<boolean>(false);
 const authError = ref<string | null>(null);
 
+function extractErrorMessage(data: any, fallback: string): string {
+  if (data?.result && typeof data.result === 'object') {
+    const flattened = Object.values(data.result).flat().join(' ');
+    if (flattened) return flattened;
+  }
+  return data?.message || fallback;
+}
+
 export function useAuth() {
   const clearError = () => {
     authError.value = null;
+  };
+
+  const setSessionUser = (user: UserProfile) => {
+    currentUser.value = user;
+    isAuthenticated.value = true;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   };
 
   const checkAuth = async () => {
@@ -40,40 +53,34 @@ export function useAuth() {
       if (res.ok) {
         const data = await res.json();
         if (data.result?.is_authenticated && data.result?.user) {
-          currentUser.value = data.result.user;
-          isAuthenticated.value = true;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.result.user));
+          setSessionUser(data.result.user);
           return;
         }
       }
     } catch {
       // Graceful fallback if offline
     }
-    // If not authenticated on server
     if (!localStorage.getItem(STORAGE_KEY)) {
       currentUser.value = null;
       isAuthenticated.value = false;
     }
   };
 
-  const login = async (username: string, password: string): Promise<boolean> => {
+  const sendOtp = async (phone: string, purpose: 'register' | 'reset_password'): Promise<boolean> => {
     isLoading.value = true;
     authError.value = null;
     try {
-      const res = await fetch(`${API_BASE_URL}/api/core/auth/login/`, {
+      const res = await fetch(`${API_BASE_URL}/api/core/auth/send-otp/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ phone, purpose }),
       });
       const data = await res.json();
       if (!res.ok) {
-        authError.value = data.message || 'نام کاربری یا رمز عبور اشتباه است.';
+        authError.value = extractErrorMessage(data, 'ارسال کد تایید ناموفق بود.');
         return false;
       }
-      currentUser.value = data.result;
-      isAuthenticated.value = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.result));
       return true;
     } catch {
       authError.value = 'خطا در برقراری ارتباط با سرور.';
@@ -83,7 +90,37 @@ export function useAuth() {
     }
   };
 
-  const register = async (username: string, email: string, password: string, passwordConfirm: string): Promise<boolean> => {
+  const login = async (phone: string, password: string): Promise<boolean> => {
+    isLoading.value = true;
+    authError.value = null;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/core/auth/login/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ phone, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authError.value = extractErrorMessage(data, 'شماره موبایل یا رمز عبور اشتباه است.');
+        return false;
+      }
+      setSessionUser(data.result);
+      return true;
+    } catch {
+      authError.value = 'خطا در برقراری ارتباط با سرور.';
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const register = async (
+    phone: string,
+    otpCode: string,
+    password: string,
+    passwordConfirm: string
+  ): Promise<boolean> => {
     isLoading.value = true;
     authError.value = null;
     try {
@@ -92,23 +129,53 @@ export function useAuth() {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          username,
-          email,
+          phone,
+          otp_code: otpCode,
           password,
           password_confirm: passwordConfirm,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        const errorDetail = typeof data.result === 'object' 
-          ? Object.values(data.result).flat().join(' ') 
-          : data.message;
-        authError.value = errorDetail || 'خطا در ثبت‌نام کاربر.';
+        authError.value = extractErrorMessage(data, 'خطا در ثبت‌نام کاربر.');
         return false;
       }
-      currentUser.value = data.result;
-      isAuthenticated.value = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.result));
+      setSessionUser(data.result);
+      return true;
+    } catch {
+      authError.value = 'خطا در برقراری ارتباط با سرور.';
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  const resetPassword = async (
+    phone: string,
+    otpCode: string,
+    newPassword: string,
+    newPasswordConfirm: string
+  ): Promise<boolean> => {
+    isLoading.value = true;
+    authError.value = null;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/core/auth/reset-password/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          phone,
+          otp_code: otpCode,
+          new_password: newPassword,
+          new_password_confirm: newPasswordConfirm,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authError.value = extractErrorMessage(data, 'تغییر رمز عبور ناموفق بود.');
+        return false;
+      }
+      setSessionUser(data.result);
       return true;
     } catch {
       authError.value = 'خطا در برقراری ارتباط با سرور.';
@@ -141,8 +208,10 @@ export function useAuth() {
     isLoading,
     authError,
     clearError,
+    sendOtp,
     login,
     register,
+    resetPassword,
     logout,
     checkAuth,
   };

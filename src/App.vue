@@ -93,6 +93,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { APP_CONFIG } from './config/branding';
+import { FEATURE_FLAGS } from './config/features';
 import { useLayout } from './composables/useLayout';
 import { useAuth } from './composables/useAuth';
 import SideMenu from './components/layout/SideMenu.vue';
@@ -150,9 +151,14 @@ const validTabs: NavTab[] = [
 
 const { isAuthenticated, checkAuth } = useAuth();
 
+const hiddenFeatureTabs: NavTab[] = [
+  ...(!FEATURE_FLAGS.enablePublicShowcase ? (['public-catalog', 'showcase-settings', 'orders', 'suppliers'] as NavTab[]) : []),
+  ...(!FEATURE_FLAGS.enableMarketplaces ? (['publishing'] as NavTab[]) : []),
+];
+
 const getHashTab = (): NavTab => {
   const hash = window.location.hash.replace('#', '') as NavTab;
-  if (!validTabs.includes(hash)) return 'landing';
+  if (!validTabs.includes(hash) || hiddenFeatureTabs.includes(hash)) return 'landing';
   if (hash === 'landing' || hash === 'public-catalog' || hash === 'terms') return hash;
   if (!isAuthenticated.value) return 'landing';
   return hash;
@@ -175,6 +181,9 @@ function openAuth(mode: 'login' | 'register' = 'register') {
 }
 
 function setTab(tab: NavTab) {
+  if (hiddenFeatureTabs.includes(tab)) {
+    tab = isAuthenticated.value ? 'workflow' : 'landing';
+  }
   // Guard dashboard/internal tabs: straight go to dashboard is blocked until sign up
   if (tab !== 'landing' && tab !== 'public-catalog' && tab !== 'terms' && !isAuthenticated.value) {
     openAuth('register');
@@ -184,12 +193,16 @@ function setTab(tab: NavTab) {
   window.location.hash = tab;
   document.title = tab === 'terms'
     ? 'قوانین و مقررات | دفترک'
-    : 'دفترک | سامانه مدیریت و به‌روزرسانی هوشمند محصولات';
+    : 'دفترک | همگام‌سازی اکسل هلو و همکار با ووکامرس';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function handleAuthSuccess() {
   showAuthModal.value = false;
+  if (!FEATURE_FLAGS.enablePublicShowcase) {
+    setTab('workflow');
+    return;
+  }
   // If user hasn't completed 1-step persona onboarding, show friendly role welcome modal
   if (!hasChosenRole.value) {
     openRoleModal();

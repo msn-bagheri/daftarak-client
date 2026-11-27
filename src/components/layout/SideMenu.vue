@@ -108,7 +108,7 @@
       </div>
 
       <!-- Navigation Links List: Mode A (Supplier / Wholesaler) -->
-      <nav v-if="isSupplier" class="sidebar-nav">
+      <nav v-if="FEATURE_FLAGS.enablePublicShowcase && isSupplier" class="sidebar-nav">
         <div v-if="!isSidebarCollapsed" class="nav-section-label">
           <span>انبار و ویترین عمده‌فروشی</span>
         </div>
@@ -156,7 +156,39 @@
 
       <!-- Navigation Links List: Mode B (Merchant Pipeline) -->
       <nav v-else class="sidebar-nav">
-        <div v-if="!isSidebarCollapsed" class="nav-section-label">
+        <ul class="nav-list">
+          <li 
+            v-for="item in topItems" 
+            :key="item.tab"
+            class="nav-item"
+          >
+            <button 
+              type="button"
+              class="nav-btn"
+              :class="{ 'is-active': currentTab === item.tab }"
+              :title="isSidebarCollapsed ? item.label : undefined"
+              @click="navigateTo(item.tab)"
+            >
+              <div class="nav-icon-wrap" :class="`icon-theme-${item.color}`">
+                <component :is="item.icon" :size="18" />
+              </div>
+
+              <div v-show="!isSidebarCollapsed" class="nav-label-group">
+                <span class="nav-title">{{ item.label }}</span>
+                <span class="nav-desc">{{ item.description }}</span>
+              </div>
+
+              <span v-if="currentTab === item.tab" class="active-indicator-bar"></span>
+            </button>
+
+            <div v-if="isSidebarCollapsed" class="collapsed-nav-tooltip desktop-only">
+              <span class="tooltip-title">{{ item.label }}</span>
+              <span class="tooltip-desc">{{ item.description }}</span>
+            </div>
+          </li>
+        </ul>
+
+        <div v-if="!isSidebarCollapsed" class="nav-section-label mt-4">
           <span>مراحل گام‌به‌گام راه‌اندازی</span>
         </div>
 
@@ -305,6 +337,7 @@ import {
 } from 'lucide-vue-next';
 import { useLayout } from '../../composables/useLayout';
 import { useUserRole } from '../../composables/useUserRole';
+import { FEATURE_FLAGS } from '../../config/features';
 import type { NavTab } from '../../App.vue';
 
 interface NavMenuItem {
@@ -381,54 +414,65 @@ const supplierMenuItems: NavMenuItem[] = [
 const stepItems: NavMenuItem[] = [
   {
     tab: 'sync-engine',
-    label: '۱. اتصال و سینک فروشگاه',
-    description: 'ووکامرس یا دیجی‌کالای مقصد',
+    label: '۱. اتصال فروشگاه ووکامرس',
+    description: 'اتصال ابری بدون افزونه و IP ثابت',
     icon: Store,
     color: 'blue',
   },
   {
-    tab: 'suppliers',
-    label: '۲. اتصال تأمین‌کنندگان',
-    description: 'معرفی سایت‌های عمده‌فروشی',
-    icon: Truck,
-    color: 'purple',
-  },
-  {
-    tab: 'category-mapper',
-    label: '۳. تطبیق دسته‌بندی‌ها',
-    description: 'متصل کردن دسته‌های کالا',
-    icon: FolderTree,
-    color: 'amber',
+    tab: 'sync',
+    label: '۲. آپدیت با اکسل (هلو / همکار)',
+    description: 'تطبیق هوشمند، تبدیل ریال و پیش‌نمایش',
+    icon: FileSpreadsheet,
+    color: 'green',
   },
   {
     tab: 'transformations',
-    label: '۴. فرمول سود و قیمت',
-    description: 'درصد سود و رندسازی تومان',
+    label: '۳. فرمول سود و رندسازی',
+    description: 'درصد سود و محافظ جهش قیمت',
     icon: Calculator,
     color: 'pink',
   },
+  ...(FEATURE_FLAGS.enablePublicShowcase
+    ? [
+        {
+          tab: 'suppliers' as NavTab,
+          label: 'تأمین‌کنندگان',
+          description: 'معرفی سایت‌های عمده‌فروشی',
+          icon: Truck,
+          color: 'purple' as const,
+        },
+      ]
+    : []),
+  ...(FEATURE_FLAGS.enableMarketplaces
+    ? [
+        {
+          tab: 'category-mapper' as NavTab,
+          label: 'تطبیق دسته‌بندی‌ها',
+          description: 'متصل کردن دسته‌های کالا',
+          icon: FolderTree,
+          color: 'amber' as const,
+        },
+      ]
+    : []),
+];
+
+const topItems: NavMenuItem[] = [
   {
-    tab: 'catalog',
-    label: '۵. انبار و انتشار کالاها',
-    description: 'بررسی قیمت نهایی و انتشار',
-    icon: Package,
-    color: 'green',
+    tab: 'workflow',
+    label: 'میز کار و داشبورد',
+    description: 'راه‌اندازی ۳ مرحله‌ای و پایش زنده',
+    icon: LayoutDashboard,
+    color: 'blue',
   },
 ];
 
 const generalItems: NavMenuItem[] = [
   {
-    tab: 'workflow',
-    label: 'میز کار و وضعیت زنده',
-    description: 'پایش تغییرات و گزارش سیستم',
-    icon: LayoutDashboard,
-    color: 'blue',
-  },
-  {
-    tab: 'sync',
-    label: 'آپدیت با اکسل',
-    description: 'بارگذاری فایل اکسل عمده‌فروش',
-    icon: FileSpreadsheet,
+    tab: 'catalog',
+    label: 'کالاهای فروشگاه',
+    description: 'مشاهده محصولات همگام‌شده',
+    icon: Package,
     color: 'green',
   },
 ];

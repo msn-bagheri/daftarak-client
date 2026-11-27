@@ -12,7 +12,7 @@
             :show-persian-name="true" 
           />
           <p class="text-xs text-slate-500 font-medium leading-relaxed">
-            سامانه هوشمند همگام‌سازی کاتالوگ، فرمول‌گذاری قیمت و اتصال خودکار ووکامرس به ترب، دیجی‌کالا و بازارهای آنلاین.
+            سامانه ابری همگام‌سازی خودکار اکسل هلو، سپیدار و لیست همکار با فروشگاه ووکامرس؛ بدون نیاز به افزونه و IP ثابت.
           </p>
           <div class="text-[11px] text-slate-500 mt-1 space-y-1 leading-relaxed">
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
@@ -26,14 +26,24 @@
             <div>
               <span>نشانی: {{ contact.address }}</span>
             </div>
+            <div class="pt-1.5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <a
+                :href="`https://wa.me/98${contact.phone.replace(/^0+/, '')}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] transition-colors"
+              >
+                <span>پشتیبانی مستقیم در واتساپ / تلگرام</span>
+              </a>
+            </div>
           </div>
         </div>
 
         <!-- Quick Links -->
         <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-6 text-xs sm:text-sm font-medium">
-          <a href="#features" class="hover:text-blue-600 transition-colors" @click="$emit('navigate', 'landing')">امکانات پلتفرم</a>
-          <a href="#pricing" class="hover:text-blue-600 transition-colors font-bold text-slate-800" @click="$emit('navigate', 'landing')">تعرفه‌ها و پلن‌ها</a>
-          <a href="#channels" class="hover:text-blue-600 transition-colors" @click="$emit('navigate', 'landing')">کانال‌های متصل</a>
+          <a href="#sandbox" class="hover:text-blue-600 transition-colors" @click="$emit('navigate', 'landing')">تست زنده اکسل</a>
+          <a href="#comparison" class="hover:text-blue-600 transition-colors" @click="$emit('navigate', 'landing')">مقایسه روش‌ها</a>
+          <a href="#pricing" class="hover:text-blue-600 transition-colors font-bold text-slate-800" @click="$emit('navigate', 'landing')">تعرفه‌ها</a>
           <a 
             href="#terms" 
             class="hover:text-blue-600 transition-colors font-bold text-slate-800"
@@ -74,11 +84,18 @@
 
       </div>
 
-      <!-- Shaparak Compliance & Guarantees Note -->
-      <div class="py-4 border-b border-slate-100 text-center text-xs text-slate-500 leading-relaxed">
-        <span>🛡️ کلیه پرداخت‌های این سامانه از طریق درگاه‌های امن متصل به شبکه شاپرک و بانک مرکزی انجام می‌پذیرد.</span>
-        <span class="mx-2 hidden sm:inline">•</span>
-        <span class="block sm:inline mt-1 sm:mt-0 font-bold text-slate-700">دارای ۷ روز ضمانت بازگشت ۱۰۰٪ وجه در صورت عدم رضایت کاربر</span>
+      <!-- Security & Privacy FAQ + Shaparak Compliance -->
+      <div class="py-4 border-b border-slate-100 text-center text-xs text-slate-500 leading-relaxed space-y-2">
+        <div class="inline-block px-4 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700">
+          <span class="font-bold">🔒 امنیت و حریم خصوصی:</span>
+          <span> آیا دفترک به اطلاعات مشتریان یا سفارش‌های سایت دسترسی دارد؟ </span>
+          <strong class="text-emerald-700">خیر، فقط دسترسی خواندن/نوشتن محصولات (Products Read/Write).</strong>
+        </div>
+        <div>
+          <span>🛡️ کلیه پرداخت‌های این سامانه از طریق درگاه‌های امن متصل به شبکه شاپرک و بانک مرکزی انجام می‌پذیرد.</span>
+          <span class="mx-2 hidden sm:inline">•</span>
+          <span class="block sm:inline mt-1 sm:mt-0 font-bold text-slate-700">دارای ۷ روز ضمانت بازگشت ۱۰۰٪ وجه در صورت عدم رضایت کاربر</span>
+        </div>
       </div>
 
       <!-- Copyright & Version -->

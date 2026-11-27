@@ -30,6 +30,7 @@
       <div class="header-actions">
         <!-- Adaptive Role Switcher Pill -->
         <button
+          v-if="FEATURE_FLAGS.enablePublicShowcase"
           type="button"
           class="role-switcher-pill"
           :title="`حالت فعلی: ${roleTitleFa} (کلیک برای سوئیچ به حالت دیگر)`"
@@ -44,7 +45,7 @@
 
         <!-- Connected Store Badge (For Merchant) or Showcase Shortcut (For Supplier) -->
         <div 
-          v-if="isMerchant" 
+          v-if="!FEATURE_FLAGS.enablePublicShowcase || isMerchant" 
           class="tenant-scope-pill" 
           :title="`فروشگاه متصل: ${currentTenant.name}`"
         >
@@ -102,6 +103,7 @@ import DaftarakLogo from '../brand/DaftarakLogo.vue';
 import { useLayout } from '../../composables/useLayout';
 import { useAuth } from '../../composables/useAuth';
 import { useUserRole, type UserRole } from '../../composables/useUserRole';
+import { FEATURE_FLAGS } from '../../config/features';
 import type { NavTab } from '../../App.vue';
 
 const props = defineProps<{

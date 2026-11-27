@@ -20,6 +20,11 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
+          <tr v-if="updates.length === 0">
+            <td colspan="4" class="py-10 px-5 text-center text-xs text-slate-400 font-medium">
+              هنوز کالایی همگام‌سازی نشده است. پس از اتصال ووکامرس یا آپلود اولین فایل اکسل، تغییرات واقعی اینجا نمایش داده می‌شوند.
+            </td>
+          </tr>
           <tr 
             v-for="item in updates" 
             :key="item.id"

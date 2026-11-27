@@ -1,7 +1,7 @@
 <template>
   <nav class="mobile-nav glass">
     <!-- Supplier Mode Tabs -->
-    <div v-if="isSupplier" class="nav-scroller">
+    <div v-if="FEATURE_FLAGS.enablePublicShowcase && isSupplier" class="nav-scroller">
       <button 
         type="button"
         class="nav-tab" 
@@ -66,23 +66,25 @@
       </button>
 
       <button 
+        v-if="FEATURE_FLAGS.enablePublicShowcase"
         type="button"
         class="nav-tab" 
         :class="{ active: currentTab === 'suppliers' }"
         @click="$emit('change-tab', 'suppliers')"
       >
         <Truck :size="16" />
-        <span>۲. تأمین‌کنندگان</span>
+        <span>تأمین‌کنندگان</span>
       </button>
 
       <button 
+        v-if="FEATURE_FLAGS.enableMarketplaces"
         type="button"
         class="nav-tab" 
         :class="{ active: currentTab === 'category-mapper' }"
         @click="$emit('change-tab', 'category-mapper')"
       >
         <FolderTree :size="16" />
-        <span>۳. دسته‌بندی‌ها</span>
+        <span>دسته‌بندی‌ها</span>
       </button>
 
       <button 
@@ -141,6 +143,7 @@ import {
   ClipboardList,
 } from 'lucide-vue-next';
 import { useUserRole } from '../../composables/useUserRole';
+import { FEATURE_FLAGS } from '../../config/features';
 import type { NavTab } from '../../App.vue';
 
 defineProps<{

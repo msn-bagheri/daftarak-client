@@ -17,23 +17,22 @@
         </div>
       </div>
 
-      <!-- Main Headline & Subheadline (Strict Spec: 1 line subtitle) -->
-      <div class="text-center max-w-4xl mx-auto mb-10">
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.3] sm:leading-[1.25]">
-          موجودی و قیمت ووکامرس شما،
-          <br class="hidden sm:inline" />
+      <!-- Main Headline & Subheadline -->
+      <div class="text-center max-w-4xl mx-auto mb-9">
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.4] sm:leading-[1.3]">
+          به‌روزرسانی قیمت و موجودی ووکامرس از روی اکسل هلو، سپیدار و لیست همکار —
           <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-pink-500">
-            همیشه هماهنگ با عمده‌فروش.
+            در ۳۰ ثانیه
           </span>
         </h1>
 
-        <p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-3xl mx-auto">
-          اتصال مستقیم سایت شما به تأمین‌کنندگان بازار؛ بدون نیاز به تغییر دستی قیمت‌ها یا ثبت اکسل‌های تکراری.
+        <p class="mt-5 text-sm sm:text-lg text-slate-600 leading-relaxed font-normal max-w-3xl mx-auto">
+          بدون نیاز به نصب افزونه سنگین، بدون IP ثابت و بدون پرداخت هزینه‌های ۳۰ میلیونی. فایل اکسل خام را آپلود کنید تا دفترک ریال/تومان، رنگ و سایز و حاشیه سود را خودکار تنظیم و در سایت اعمال کند.
         </p>
       </div>
 
-      <!-- Call to Action Buttons -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+      <!-- Single Primary CTA -->
+      <div class="flex items-center justify-center mb-7">
         <button
           v-if="isAuthenticated"
           type="button"
@@ -45,42 +44,37 @@
           <ArrowLeft :size="18" />
         </button>
 
-        <button
+        <a
           v-else
-          type="button"
+          href="#sandbox"
           class="btn-gradient-primary w-full sm:w-auto text-base !py-4 !px-8 shadow-xl shadow-pink-500/20 cursor-pointer"
-          @click="$emit('open-auth', 'register')"
         >
           <Sparkles :size="20" class="text-pink-200" />
-          <span>شروع تست رایگان ۱۴ روزه</span>
+          <span>تست رایگان با فایل اکسل خودتان</span>
           <ArrowLeft :size="18" />
-        </button>
-
-        <button
-          type="button"
-          class="btn-white-secondary w-full sm:w-auto text-base !py-4 !px-7 cursor-pointer"
-          @click="isAuthenticated ? $emit('navigate', 'workflow') : $emit('open-auth', 'register')"
-        >
-          <PlayCircle :size="20" class="text-blue-600" />
-          <span>{{ isAuthenticated ? 'مشاهده وضعیت هماهنگی' : 'مشاهده نحوه کار (۱ دقیقه)' }}</span>
-        </button>
+        </a>
       </div>
 
-      <!-- Micro Trust Signals -->
-      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-500 mb-14 font-medium">
+      <!-- Trust Badges right under CTA -->
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs sm:text-sm text-slate-500 mb-14 font-medium">
         <span class="flex items-center gap-1.5 text-slate-700">
-          <CheckCircle2 :size="16" class="text-emerald-500" />
-          <span>۱۴ روز استفاده رایگان</span>
+          <CheckCircle2 :size="16" class="text-emerald-500 shrink-0" />
+          <span>بدون نیاز به IP ثابت</span>
         </span>
         <span class="text-slate-300 hidden sm:inline">•</span>
         <span class="flex items-center gap-1.5 text-slate-700">
-          <CheckCircle2 :size="16" class="text-emerald-500" />
-          <span>بدون نیاز به کارت بانکی</span>
+          <CheckCircle2 :size="16" class="text-emerald-500 shrink-0" />
+          <span>بدون نصب افزونه روی وردپرس</span>
         </span>
         <span class="text-slate-300 hidden sm:inline">•</span>
         <span class="flex items-center gap-1.5 text-slate-700">
-          <CheckCircle2 :size="16" class="text-emerald-500" />
-          <span>هماهنگی خودکار و بلادرنگ</span>
+          <CheckCircle2 :size="16" class="text-emerald-500 shrink-0" />
+          <span>پشتیبانی از اکسل هلو، سپیدار، پارسیان، محک و لیست واتساپی</span>
+        </span>
+        <span class="text-slate-300 hidden sm:inline">•</span>
+        <span class="flex items-center gap-1.5 text-slate-700">
+          <CheckCircle2 :size="16" class="text-emerald-500 shrink-0" />
+          <span>پیش‌نمایش تغییرات قبل از اعمال (Dry-Run)</span>
         </span>
       </div>
 
@@ -185,7 +179,6 @@ import {
   Sparkles,
   ArrowLeft,
   ArrowDown,
-  PlayCircle,
   CheckCircle2,
   LayoutDashboard,
 } from 'lucide-vue-next';
