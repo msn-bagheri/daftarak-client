@@ -76,16 +76,7 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold text-slate-700">رمز عبور</label>
-            <button
-              type="button"
-              class="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
-              @click="switchMode('forgot')"
-            >
-              فراموشی رمز عبور؟
-            </button>
-          </div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">رمز عبور</label>
           <div class="relative">
             <Lock :size="16" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input 
@@ -115,6 +106,16 @@
           <span v-if="isLoading" class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <span>{{ isLoading ? 'در حال بررسی...' : 'ورود به حساب' }}</span>
         </button>
+
+        <div class="text-center pt-1">
+          <button
+            type="button"
+            class="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+            @click="switchMode('forgot')"
+          >
+            فراموشی رمز عبور؟
+          </button>
+        </div>
       </form>
 
       <!-- ================= 2. REGISTER / FORGOT OTP FLOW ================= -->
@@ -228,6 +229,16 @@
           <span v-if="isLoading" class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <span>{{ submitLabel }}</span>
         </button>
+
+        <div v-if="otpSent" class="pt-1">
+          <button
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+            @click="otpSent = false; otpCode = ''; clearError()"
+          >
+            تغییر شماره موبایل و بازگشت
+          </button>
+        </div>
 
         <div v-if="mode === 'forgot'" class="text-center pt-1">
           <button
